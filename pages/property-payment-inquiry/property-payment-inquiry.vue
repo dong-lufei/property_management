@@ -73,7 +73,7 @@ async function handleQuery() {
   
   try {
     // 调用查询接口
-    const result = await propertyStore.queryFee(roomNo.value.trim())
+    // const result = await propertyStore.queryFee(roomNo.value.trim())
     
     // 查询成功，跳转到费用详情页
     uni.showToast({
@@ -84,7 +84,7 @@ async function handleQuery() {
     // 延迟跳转，让用户看到成功提示
     setTimeout(() => {
       uni.navigateTo({
-        url: `/pages/fee/detail?roomNo=${encodeURIComponent(roomNo.value)}`
+        url: `/pages/property-payment-detail/property-payment-detail?roomNo=${encodeURIComponent(roomNo.value)}`
       })
     }, 500)
   } catch (error) {

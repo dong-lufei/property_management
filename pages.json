@@ -7,6 +7,20 @@
 				// "navigationBarBackgroundColor": "#3B7FFF",
 				"navigationBarTextStyle": "black"
 			}
+		},
+		{
+			"path": "pages/property-payment-detail/property-payment-detail",
+			"style": {
+				"navigationBarTitleText": "物业缴费详情",
+				"navigationBarTextStyle": "black"
+			}
+		},
+		{
+			"path": "pages/property-payment-records/property-payment-records",
+			"style": {
+				"navigationBarTitleText": "缴费明细",
+				"navigationBarTextStyle": "black"
+			}
 		}
 	],
 	"globalStyle": {
