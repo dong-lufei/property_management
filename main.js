@@ -13,8 +13,19 @@ app.$mount()
 
 // #ifdef VUE3
 import { createSSRApp } from 'vue'
+import pinia from './stores/index.js'
+import { useUserStore } from './stores/user.js'
+
 export function createApp() {
   const app = createSSRApp(App)
+  
+  // 使用 Pinia
+  app.use(pinia)
+  
+  // 初始化用户状态
+  const userStore = useUserStore()
+  userStore.init()
+  
   return {
     app
   }

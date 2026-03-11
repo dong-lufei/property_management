@@ -1,15 +1,17 @@
 {
-	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+	"pages": [ //pages数组中第一项表示应用启动页
 		{
-			"path": "pages/index/index",
+			"path": "pages/property-payment-inquiry/property-payment-inquiry",
 			"style": {
-				"navigationBarTitleText": "uni-app"
+				"navigationBarTitleText": "物业缴费",
+				// "navigationBarBackgroundColor": "#3B7FFF",
+				"navigationBarTextStyle": "black"
 			}
 		}
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "uni-app",
+		"navigationBarTitleText": "物业缴费",
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F8F8F8"
 	},
