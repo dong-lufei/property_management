@@ -62,6 +62,18 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  /**
+   * 通过 OpenID 登录后，保存 OpenID/UnionID 到 userInfo，并持久化
+   * @param {string} openid
+   * @param {string} unionid
+   */
+  function setOpenIdInfo(openid, unionid) {
+    const info = userInfo.value || {}
+    info.openid = openid
+    if (unionid) info.unionid = unionid
+    userInfo.value = info
+  }
+
   return {
     token,
     userInfo,
@@ -71,6 +83,7 @@ export const useUserStore = defineStore('user', () => {
     setUserInfo,
     clearUserInfo,
     logout,
+    setOpenIdInfo,
     init,
     $persist: ['token', 'userInfo'] // 指定需要持久化的字段
   }

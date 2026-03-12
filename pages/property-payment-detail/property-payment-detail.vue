@@ -10,17 +10,41 @@
             <text class="label">应缴费用</text>
             <text v-if="feeAmount" class="fee-amount">￥{{ feeAmount }}</text>
           </view>
-          <view v-if="!feeAmount" class="empty-state">
+          <view v-if="!pmBillList || pmBillList.length === 0" class="empty-state">
             <text class="empty-text">暂无欠费账单</text>
           </view>
-          <view v-if="feeAmount" class="info-row">
+          <view v-if="pmBillList && pmBillList.length > 0" class="info-row">
             <text class="label"></text>
-            <text v-if="hasArrears" class="arrears-text">有欠费，请尽快缴费</text>
+            <text class="arrears-text">有欠费，请尽快缴费</text>
           </view>
-          <view v-if="feeAmount && paymentPeriod" class="info-row">
+          <!-- <view v-if="feeAmount && paymentPeriod" class="info-row">
             <text class="sub-label">缴费周期</text>
             <text class="sub-value">{{ paymentPeriod }}</text>
+          </view> -->
+        </view>
+        <!-- 账单明细表格（表格化，三列） -->
+        <view class="pm-bill-table" v-if="pmBillList && pmBillList.length > 0">
+          <view class="pm-bill-header" style="display:flex; font-size: 26rpx;">
+            <view class="pm-bill-th"
+              style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-right: none;">费用名称</view>
+            <view class="pm-bill-th" style="width:20%; text-align:right; border:1rpx solid #ddd; padding:8rpx;">金额(元)
+            </view>
+            <view class="pm-bill-th"
+              style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-left: none;">账期</view>
           </view>
+          <scroll-view class="pm-bill-body" scroll-y="true" style="height: 170rpx; font-size: 24rpx;">
+            <view class="pm-bill-row" v-for="(bill, idx) in pmBillList" :key="idx" style="display:flex;">
+              <view class="pm-bill-td"
+                style="width:40%; text-align:left; padding:8rpx;border-left:1px solid #eee;border-bottom:1px solid #eee;">
+                {{ bill.costName }}</view>
+              <view class="pm-bill-td"
+                style="width:20%; text-align:right; padding:8rpx;border:1px solid #eee;border-top:none;">{{
+                  formatAmount(bill.chargedAmount) }}</view>
+              <view class="pm-bill-td"
+                style="width:40%; text-align:left; padding:8rpx;border-right:1px solid #eee;border-bottom:1px solid #eee;">
+                {{ bill.paymentTerm }}</view>
+            </view>
+          </scroll-view>
         </view>
         <view class="divider-wrapper">
           <view class="divider-circle left"></view>
@@ -42,7 +66,10 @@
           </view>
         </view>
         <view class="button-group">
-          <view class="btn primary-btn" :class="{ 'is-disabled': isPaying }" @click="handlePayment">
+          <view class="btn primary-btn" :class="{ 'is-disabled': !canPay || isPaying }" @click="handlePayment">
+            <view v-if="isPaying" class="loading-spinner" style="margin-right:8rpx">
+              <view class="spinner-circle"></view>
+            </view>
             <text class="btn-text">立即缴费</text>
           </view>
           <view class="btn secondary-btn" @click="handleQueryHistory">
@@ -55,20 +82,29 @@
 </template>
 
 <script setup>
+import { computed, ref } from 'vue'
+import { useUserStore } from '@/stores/user.js'
+import http from '@/api/index.js'
+const userStore = useUserStore()
+const currentRoomNo = ref('')
+const canPay = computed(() => pmBillList.value && pmBillList.value.length > 0)
 import { usePropertyStore } from "@/stores/property.js";
 
 const propertyStore = usePropertyStore();
 const companyName = ref("物业公司全称");
 const feeAmount = ref("334.1");
-const hasArrears = ref(true);
-const paymentPeriod = ref("2025年1月-2026年1月");
-// const feeAmount = ref('')
-// const hasArrears = ref(false)
-// const paymentPeriod = ref('')
+// const paymentPeriod = ref("2025年1月-2026年1月");
 const roomInfo = ref("XX小区1-1-1001");
 const ownerName = ref("张**");
 const phoneNumber = ref("130******08");
 const isPaying = ref(false);
+// 新增：账单明细数据
+const pmBillList = ref([]);
+const houseNumber = ref('')
+function formatAmount(value) {
+  const n = Number(value);
+  return Number.isNaN(n) ? '0.00' : n.toFixed(2);
+}
 
 onMounted(() => {
   const pages = getCurrentPages();
@@ -83,12 +119,15 @@ onMounted(() => {
 async function loadDetail(roomNo) {
   try {
     const result = await propertyStore.queryFee(roomNo);
+    console.log("🚀 ~ loadDetail ~ result:", result)
     if (result) {
-      companyName.value = result.companyName || "物业公司全称";
-      feeAmount.value = result.feeAmount || "";
-      hasArrears.value = result.hasArrears || false;
-      paymentPeriod.value = result.paymentPeriod || "";
-      roomInfo.value = result.roomInfo || "";
+      companyName.value = result.companyName || "物业公司";
+      feeAmount.value = result.amountNum || "";
+      // paymentPeriod.value = result.paymentPeriod || "";
+      // 新增：账单列表赋值
+      pmBillList.value = result.pmBillList || [];
+      houseNumber.value = roomNo
+      roomInfo.value = result.houseInfo || "";
       ownerName.value = result.ownerName || "";
       phoneNumber.value = result.phoneNumber || "";
     }
@@ -98,25 +137,48 @@ async function loadDetail(roomNo) {
 }
 
 async function handlePayment() {
-  if (isPaying.value) return;
-
+  if (!canPay.value || isPaying.value) return;
   isPaying.value = true;
-  console.log("isPaying.value", isPaying.value);
   try {
-    uni.showToast({
-      title: "跳转到支付页面",
-      icon: "none",
-    });
-  } catch (error) {
-    console.error("支付失败:", error);
+    const billIds = (pmBillList.value || []).map(b => b.id).join(',')
+    const openid = (userStore.userInfo && userStore.userInfo.openid) || uni.getStorageSync('openid') || ''
+    const amount = feeAmount.value || ''
+    const resp = await http.get('/pm/bill/createPayOrder', {
+      billIds,
+      openid,
+      amount,
+      remark: '备注'
+    })
+    // if (resp && resp.payUrl) {
+    //   uni.navigateTo({ url: resp.payUrl })
+    // } else if (resp && resp.payInfo) {
+      const p = resp.payInfo||{}
+      uni.requestPayment({
+        timeStamp: String(p.timeStamp || p.timeStampSec || ''),
+        nonceStr: p.nonceStr || '',
+        package: p.package || '',
+        signType: p.signType || 'MD5',
+        paySign: p.paySign || '',
+        success() {
+          // 支付成功后的回调可选
+        },
+        fail() {
+          // 支付失败/取消
+        }
+      })
+    // } else {
+      // uni.showToast({ title: '未返回支付信息', icon: 'none' })
+    // }
+  } catch (e) {
+    console.error('支付请求失败', e)
   } finally {
-    // isPaying.value = false
+    isPaying.value = false
   }
 }
 
 function handleQueryHistory() {
   uni.navigateTo({
-    url: `/pages/property-payment-records/property-payment-records?roomNo=${encodeURIComponent(roomInfo.value)}`,
+    url: `/pages/property-payment-records/property-payment-records?houseNumber=${encodeURIComponent(houseNumber.value)}`,
   });
 }
 </script>
@@ -209,6 +271,99 @@ function handleQueryHistory() {
           font-weight: 400;
           font-size: 24rpx;
           color: red;
+        }
+
+        .pm-bill-table {
+          margin-top: 20rpx;
+          width: 100%;
+          border: 1px solid #d9d9d9;
+          border-collapse: collapse;
+          border-radius: 8rpx;
+          overflow: hidden;
+        }
+
+        .pm-bill-thead {
+          background: #f5f7fb;
+        }
+
+        .pm-bill-tr {
+          display: table;
+          width: 100%;
+          table-layout: fixed;
+        }
+
+        .pm-bill-th {
+          display: table-cell;
+          padding: 12rpx 4rpx;
+          width: 40%;
+          font-size: 20rpx;
+          font-weight: 700;
+          color: #666;
+          text-align: center;
+          border-bottom: 1rpx solid #d9d9d9;
+          border-right: 1rpx solid #d9d9d9;
+        }
+
+        .pm-bill-th:first-child {
+          border-left: 1px solid #ddd;
+        }
+
+        .pm-bill-th:nth-child(2),
+        .pm-bill-th:nth-child(3) {
+          width: 30%;
+        }
+
+        .pm-bill-th:last-child {
+          border-right: none;
+        }
+
+        .pm-bill-th-amount,
+        .pm-bill-th-term {
+          text-align: right;
+        }
+
+        .pm-bill-tbody {
+          max-height: 300rpx;
+          overflow-y: auto;
+        }
+
+        .pm-bill-tr {
+          display: table;
+          width: 100%;
+          table-layout: fixed;
+          border-bottom: 1rpx solid #eee;
+        }
+
+        .pm-bill-tr:last-child {
+          border-bottom: none;
+        }
+
+        .pm-bill-td {
+          display: table-cell;
+          padding: 12rpx 4rpx;
+          width: 40%;
+          font-size: 20rpx;
+          color: #333;
+          text-align: center;
+          border-right: 1px solid #eee;
+        }
+
+        .pm-bill-td:first-child {
+          border-left: 1px solid #ddd;
+        }
+
+        .pm-bill-td:nth-child(2),
+        .pm-bill-td:nth-child(3) {
+          width: 30%;
+        }
+
+        .pm-bill-td:last-child {
+          border-right: none;
+        }
+
+        .pm-bill-td-amount,
+        .pm-bill-td-term {
+          text-align: right;
         }
 
         .sub-label {

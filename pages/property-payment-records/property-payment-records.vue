@@ -45,8 +45,10 @@
 </template>
 
 <script setup>
+import http from '@/api/index.js'
 
 const roomInfo = ref('XX小区1-1-1001')
+const houseNumber = ref('')
 const selectedPeriod = ref('最近一年')
 const isDropdownOpen = ref(false)
 const periodOptions = ref([
@@ -85,10 +87,12 @@ const recordList = ref([
 onMounted(() => {
   const pages = getCurrentPages()
   const currentPage = pages[pages.length - 1]
+  const houseNo = currentPage.options.houseNumber || currentPage.query?.houseNumber
   const roomNo = currentPage.options.roomNo
+  if (houseNo) houseNumber.value = houseNo
 
-  if (roomNo) {
-    loadRecords(roomNo)
+  if (houseNo) {
+    loadRecords(houseNo)
   }
 })
 
@@ -104,6 +108,27 @@ function selectPeriod(option) {
 async function loadRecords(roomNo) {
   try {
     console.log('加载缴费记录:', roomNo)
+    const res = await http.get('/pm/bill/getPayOrderDetail', { houseNumber: roomNo })
+    // 兼容后端字段，尽量映射到 recordList 需要的字段
+    if (res) {
+      if (res.pmBillList) {
+        recordList.value = res.pmBillList.map((b) => ({
+          id: b.id,
+          month: b.month || '',
+          paymentIcon: b.paymentIcon || '/static/payment.png',
+          paymentTitle: b.costName || b.title || '',
+          paymentTime: b.billTime || '',
+          paymentAmount: b.amount ? `￥${b.amount}` : '',
+          billIcon: b.billIcon || '/static/property-fee-bill.png',
+          billTitle: b.billTitle || '',
+          billTime: b.billTime || '',
+          billAmount: b.billAmount || ''
+        }))
+      } else {
+        // 简单兜底：直接赋值为返回的数组
+        recordList.value = Array.isArray(res) ? res : []
+      }
+    }
   } catch (error) {
     console.error('加载缴费记录失败:', error)
   }
