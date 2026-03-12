@@ -2,11 +2,7 @@
   <view class="property-page">
     <!-- 顶部背景图 -->
     <view class="banner-section">
-      <image 
-        class="banner-bg" 
-        src="/static/home-banner-bg.png" 
-        mode="aspectFill"
-      ></image>
+      <image class="banner-bg" src="/static/home-banner-bg.png" mode="aspectFill"></image>
     </view>
 
     <!-- 查询卡片 -->
@@ -19,22 +15,13 @@
         <view class="input-section">
           <image class="input-icon" src="/static/NO..png" mode="aspectFit"></image>
           <view class="input-wrapper">
-            <input
-              class="room-input"
-              v-model="roomNo"
-              type="text"
-              placeholder="输入房号快速查询费用"
-              placeholder-class="input-placeholder"
-            />
+            <input class="room-input" v-model="roomNo" type="text" placeholder="输入房号快速查询费用"
+              placeholder-class="input-placeholder" />
           </view>
         </view>
 
         <!-- 查询按钮 -->
-        <view 
-          class="query-btn"
-          :class="{ 'is-loading': loading }"
-          @click="handleQuery"
-        >
+        <view class="query-btn" :class="{ 'is-loading': loading }" @click="handleQuery">
           <view v-if="loading" class="loading-spinner">
             <view class="spinner-circle"></view>
           </view>
@@ -46,51 +33,50 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { usePropertyStore } from '@/stores/property.js'
+import { usePropertyStore } from "@/stores/property.js";
 
-const propertyStore = usePropertyStore()
-const roomNo = ref('')
-const loading = ref(false)
+const propertyStore = usePropertyStore();
+const roomNo = ref("");
+const loading = ref(false);
 
 /**
  * 处理查询按钮点击
  */
 async function handleQuery() {
   // 防止重复点击
-  if (loading.value) return
-  
+  if (loading.value) return;
+
   // 验证输入
   if (!roomNo.value.trim()) {
     uni.showToast({
-      title: '请输入房号',
-      icon: 'none'
-    })
-    return
+      title: "请输入房号",
+      icon: "none",
+    });
+    return;
   }
-  
-  loading.value = true
-  
+
+  loading.value = true;
+
   try {
     // 调用查询接口
     // const result = await propertyStore.queryFee(roomNo.value.trim())
-    
+
     // 查询成功，跳转到费用详情页
     uni.showToast({
-      title: '查询成功',
-      icon: 'success'
-    })
-    
+      title: "查询成功",
+      icon: "success",
+    });
+
     // 延迟跳转，让用户看到成功提示
     setTimeout(() => {
       uni.navigateTo({
-        url: `/pages/property-payment-detail/property-payment-detail?roomNo=${encodeURIComponent(roomNo.value)}`
-      })
-    }, 500)
+        url: `/pages/property-payment-detail/property-payment-detail?roomNo=${encodeURIComponent(roomNo.value)}`,
+      });
+    }, 500);
   } catch (error) {
-    console.error('查询失败:', error)
+    console.error("查询失败:", error);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 </script>
@@ -103,7 +89,7 @@ async function handleQuery() {
 
   .banner-section {
     width: 100%;
-    height: 215px;
+    height: 430rpx;
 
     .banner-bg {
       width: 100%;
@@ -113,27 +99,29 @@ async function handleQuery() {
 
   .query-card-wrapper {
     position: absolute;
-    top: 183px;
-    left: 15px;
-    right: 15px;
-    padding: 1px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0px 4px 4px 0px #00000040;
+    top: 366rpx;
+    left: 30rpx;
+    right: 30rpx;
+    padding: 2rpx;
+    border-radius: 16rpx;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0.1) 100%);
+    backdrop-filter: blur(20rpx);
+    -webkit-backdrop-filter: blur(20rpx);
+    box-shadow: 0rpx 8rpx 8rpx 0rpx #00000040;
 
     .query-card {
       background: rgba(255, 255, 255, 0.85);
-      border-radius: 7px;
-      padding: 15px 18px 25px;
-      height: 210px;
+      border-radius: 14rpx;
+      padding: 30rpx 36rpx 50rpx;
+      height: 420rpx;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
 
       .card-title {
-        font-size: 18px;
+        font-size: 36rpx;
         color: #063471;
         text-align: center;
         font-weight: 500;
@@ -142,42 +130,45 @@ async function handleQuery() {
       .input-section {
         display: flex;
         align-items: center;
-        margin-top: 31px;
+        margin-top: 62rpx;
 
         .input-icon {
-          width: 22.06px;
-          height: 22.1px;
+          width: 44.12rpx;
+          height: 44.2rpx;
           flex-shrink: 0;
         }
 
         .input-wrapper {
           flex: 1;
-          margin-left: 13px;
-          padding: 1px;
-          border-radius: 8px;
-          background: linear-gradient(151deg, #DDFAFF 0%, #5599FF 49%, #DDFAFF 100%);
+          margin-left: 26rpx;
+          padding: 2rpx;
+          border-radius: 16rpx;
+          background: linear-gradient(151deg,
+              #ddfaff 0%,
+              #5599ff 49%,
+              #ddfaff 100%);
 
           .room-input {
-            height: 33px;
-            border-radius: 7px;
+            height: 66rpx;
+            border-radius: 14rpx;
             background: #ffffff;
-            padding-left: 17px;
-            font-size: 14px;
+            padding-left: 34rpx;
+            font-size: 28rpx;
             color: #333333;
           }
 
           .input-placeholder {
             color: #999999;
-            font-size: 14px;
+            font-size: 28rpx;
           }
         }
       }
 
       .query-btn {
         margin-top: auto;
-        height: 40px;
-        border-radius: 48px;
-        background: linear-gradient(90deg, #3B7FFF 0%, #396ED0 100%);
+        height: 80rpx;
+        border-radius: 96rpx;
+        background: linear-gradient(90deg, #3b7fff 0%, #396ed0 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -192,18 +183,18 @@ async function handleQuery() {
         }
 
         .btn-text {
-          font-size: 16px;
+          font-size: 32rpx;
           color: #ffffff;
           font-weight: 500;
         }
 
         .loading-spinner {
-          margin-right: 8px;
+          margin-right: 16rpx;
 
           .spinner-circle {
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            width: 32rpx;
+            height: 32rpx;
+            border: 4rpx solid rgba(255, 255, 255, 0.3);
             border-top-color: #ffffff;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;

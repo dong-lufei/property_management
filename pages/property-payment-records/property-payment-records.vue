@@ -5,40 +5,24 @@
       <text class="room-info">{{ roomInfo }}</text>
       <view class="dropdown-menu" @click="toggleDropdown">
         <text class="dropdown-text">{{ selectedPeriod }}</text>
-        <view 
-          class="dropdown-arrow" 
-          :class="{ 'is-open': isDropdownOpen }"
-        ></view>
+        <view class="dropdown-arrow" :class="{ 'is-open': isDropdownOpen }"></view>
       </view>
     </view>
-    
+
     <view v-if="isDropdownOpen" class="dropdown-options">
-      <view 
-        v-for="option in periodOptions" 
-        :key="option.value"
-        class="dropdown-option"
-        @click="selectPeriod(option)"
-      >
+      <view v-for="option in periodOptions" :key="option.value" class="dropdown-option" @click="selectPeriod(option)">
         {{ option.label }}
       </view>
     </view>
 
     <view class="records-list">
-      <view 
-        v-for="record in recordList" 
-        :key="record.id"
-        class="record-card"
-      >
+      <view v-for="record in recordList" :key="record.id" class="record-card">
         <view class="card-header">
           <text class="month-title">{{ record.month }}</text>
         </view>
         <view class="card-body">
           <view class="record-item">
-            <image 
-              class="item-icon" 
-              :src="record.paymentIcon" 
-              mode="aspectFit"
-            ></image>
+            <image class="item-icon" :src="record.paymentIcon" mode="aspectFit"></image>
             <view class="item-info">
               <text class="item-title">{{ record.paymentTitle }}</text>
               <text class="item-time">{{ record.paymentTime }}</text>
@@ -47,11 +31,7 @@
           </view>
           <view class="divider"></view>
           <view class="record-item">
-            <image 
-              class="item-icon" 
-              :src="record.billIcon" 
-              mode="aspectFit"
-            ></image>
+            <image class="item-icon" :src="record.billIcon" mode="aspectFit"></image>
             <view class="item-info">
               <text class="item-title">{{ record.billTitle }}</text>
               <text class="item-time">{{ record.billTime }}</text>
@@ -65,7 +45,6 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
 
 const roomInfo = ref('XX小区1-1-1001')
 const selectedPeriod = ref('最近一年')
@@ -107,7 +86,7 @@ onMounted(() => {
   const pages = getCurrentPages()
   const currentPage = pages[pages.length - 1]
   const roomNo = currentPage.options.roomNo
-  
+
   if (roomNo) {
     loadRecords(roomNo)
   }
@@ -135,170 +114,166 @@ async function loadRecords(roomNo) {
 .property-payment-records-page {
   min-height: 100vh;
   background: #f5f7fa;
-  padding: 0 15px;
+  padding: 0 30rpx;
   box-sizing: border-box;
   position: relative;
-  padding-top: 21px;
-}
+  padding-top: 42rpx;
 
-.header-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+  .header-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-.title {
-  font-family: PingFang SC;
-  font-weight: 700;
-  font-size: 16px;
-  color: #333333;
-  padding-left: 21px;
-}
+    .title {
+      font-family: PingFang SC;
+      font-weight: 700;
+      font-size: 32rpx;
+      color: #333333;
+      padding-left: 42rpx;
+    }
 
-.room-info {
-  font-weight: 400;
-  font-size: 12px;
-  color: #333333;
-}
+    .room-info {
+      font-weight: 400;
+      font-size: 24rpx;
+      color: #333333;
+    }
 
-.dropdown-menu {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
+    .dropdown-menu {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
 
-.dropdown-text {
-  font-weight: 400;
-  font-size: 13px;
-  color: #333333;
-}
+      .dropdown-text {
+        font-weight: 400;
+        font-size: 26rpx;
+        color: #333333;
+      }
 
-.dropdown-arrow {
-  width: 10px;
-  height: 6px;
-  margin-left: 8px;
-  background: #333333;
-  clip-path: polygon(50% 100%, 0 0, 100% 0);
-  transition: transform 0.3s ease;
-}
+      .dropdown-arrow {
+        width: 20rpx;
+        height: 12rpx;
+        margin-left: 16rpx;
+        background: #333333;
+        clip-path: polygon(50% 100%, 0 0, 100% 0);
+        transition: transform 0.3s ease;
 
-.dropdown-arrow.is-open {
-  transform: rotate(180deg);
-}
+        &.is-open {
+          transform: rotate(180deg);
+        }
+      }
+    }
+  }
 
-.dropdown-options {
-  position: absolute;
-  top: 50px;
-  right: 15px;
-  background: #FFFFFF;
-  border-radius: 8px;
-  box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.15);
-  z-index: 100;
-  overflow: hidden;
-}
+  .dropdown-options {
+    position: absolute;
+    top: 100rpx;
+    right: 30rpx;
+    background: #FFFFFF;
+    border-radius: 16rpx;
+    box-shadow: 0rpx 8rpx 24rpx 0rpx rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    overflow: hidden;
 
-.dropdown-option {
-  padding: 12px 20px;
-  font-weight: 400;
-  font-size: 13px;
-  color: #333333;
-  border-bottom: 1px solid #F0F0F0;
-  transition: background 0.2s ease;
-}
+    .dropdown-option {
+      padding: 24rpx 40rpx;
+      font-weight: 400;
+      font-size: 26rpx;
+      color: #333333;
+      border-bottom: 2rpx solid #F0F0F0;
+      transition: background 0.2s ease;
 
-.dropdown-option:last-child {
-  border-bottom: none;
-}
+      &:last-child {
+        border-bottom: none;
+      }
 
-.dropdown-option:active {
-  background: #F5F5F5;
-}
+      &:active {
+        background: #F5F5F5;
+      }
+    }
+  }
 
-.records-list {
-  padding-bottom: 20px;
-}
+  .records-list {
+    padding-bottom: 40rpx;
 
-.record-card {
-  margin-top: 21px;
-  position: relative;
-}
+    .record-card {
+      margin-top: 42rpx;
+      position: relative;
 
-.card-header {
-  width: 358px;
-  height: 71px;
-  border-radius: 8px;
-  padding: 15px 12px;
-  background: #F5F5F599;
-  box-shadow: 0px 2px 2px 0px #FFFFFF inset;
-// box-shadow: 0px 2px 2px 0px #FFFFFF;
+      .card-header {
+        // width: 716rpx;
+        height: 142rpx;
+        border-radius: 16rpx;
+        padding: 30rpx 24rpx;
+        background: #F5F5F599;
+        box-shadow: 0rpx 4rpx 4rpx 0rpx #FFFFFF inset;
+        box-sizing: border-box;
 
-  box-sizing: border-box;
-}
+        .month-title {
+          font-weight: 700;
+          font-size: 24rpx;
+          color: #333333;
+        }
+      }
 
-.month-title {
-  font-weight: 700;
-  font-size: 12px;
-  color: #333333;
-}
+      .card-body {
+        position: relative;
+        top: -46rpx;
+        // width: 716rpx;
+        height: 270rpx;
+        border-radius: 16rpx;
+        background: #FFFFFF;
+        box-shadow: 0rpx 8rpx 8rpx 0rpx #00000040;
+        padding: 30rpx;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
 
-.card-body {
-  position: relative;
-  top: -23px;
-  width: 358px;
-  height: 135px;
-  border-radius: 8px;
-  background: #FFFFFF;
-  // box-shadow: 0px 2px 2px 0px #FFFFFF inset;
-  box-shadow: 0px 4px 4px 0px #00000040;
+        .record-item {
+          display: flex;
+          align-items: center;
+          flex: 1;
 
-  padding: 15px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-}
+          .item-icon {
+            width: 63.25rpx;
+            height: 63.25rpx;
+            flex-shrink: 0;
+          }
 
-.record-item {
-  display: flex;
-  align-items: center;
-  flex: 1;
-}
+          .item-info {
+            margin-left: 20rpx;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8rpx;
 
-.item-icon {
-  width: 31.625px;
-  height: 31.625px;
-  flex-shrink: 0;
-}
+            .item-title {
+              font-weight: 400;
+              font-size: 28rpx;
+              color: #333333;
+            }
 
-.item-info {
-  margin-left: 10px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+            .item-time {
+              font-weight: 400;
+              font-size: 24rpx;
+              color: #999999;
+            }
+          }
 
-.item-title {
-  font-weight: 400;
-  font-size: 14px;
-  color: #333333;
-}
+          .item-amount {
+            font-weight: 700;
+            font-size: 28rpx;
+            color: #333333;
+          }
+        }
 
-.item-time {
-  font-weight: 400;
-  font-size: 12px;
-  color: #999999;
-}
-
-.item-amount {
-  font-weight: 700;
-  font-size: 14px;
-  color: #333333;
-}
-
-.divider {
-  width: 325px;
-  height: 1px;
-  background: #D9D9D9;
-  margin: 10px 0;
+        .divider {
+          width: 650rpx;
+          height: 2rpx;
+          background: #D9D9D9;
+          margin: 20rpx 0;
+        }
+      }
+    }
+  }
 }
 </style>
