@@ -109,10 +109,13 @@ function formatAmount(value) {
 
 onMounted(() => {
   const pages = getCurrentPages();
+  console.log("🚀 ~ detail-pages:", pages)
   const currentPage = pages[pages.length - 1];
   const roomNo = currentPage.options.roomNo;
+  console.log("🚀 ~ detail-roomNo:", roomNo)
 
   if (roomNo) {
+       houseNumber.value = roomNo;
     loadDetail(roomNo);
   }
 });
@@ -127,13 +130,18 @@ async function loadDetail(roomNo) {
       // paymentPeriod.value = result.paymentPeriod;
       // 新增：账单列表赋值
       pmBillList.value = result.pmBillList || [];
-      houseNumber.value = roomNo;
+      // houseNumber.value = roomNo;
       roomInfo.value = result.houseInfo;
       ownerName.value = result.ownerName;
       phoneNumber.value = result.phoneNumber;
     }
   } catch (error) {
     console.error("加载详情失败:", error);
+    uni.showToast({
+      title: error.message || '加载详情失败',
+      icon: 'none',
+      duration: 3000
+    });
   }
 }
 
@@ -187,12 +195,18 @@ console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
     // }
   } catch (e) {
     console.error('支付请求失败', e)
+    uni.showToast({
+      title: e.message || '支付请求失败',
+      icon: 'none',
+      duration: 3000
+    });
   } finally {
     isPaying.value = false
   }
 }
 
 function handleQueryHistory() {
+  console.log("传递的房号:", houseNumber.value)
   uni.navigateTo({
     url: `/pages/property-payment-records/property-payment-records?houseNumber=${encodeURIComponent(houseNumber.value)}`,
   });

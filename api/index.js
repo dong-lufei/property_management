@@ -61,7 +61,8 @@ addResponseInterceptor(
 			// 业务错误提示
 			uni.showToast({
 				title: data.message || '请求失败',
-				icon: 'none'
+				icon: 'none',
+				duration: 3000
 			})
 			return Promise.reject(data)
 		}
@@ -70,7 +71,8 @@ addResponseInterceptor(
 		if (statusCode === 401) {
 			uni.showToast({
 				title: '登录已过期',
-				icon: 'none'
+				icon: 'none',
+				duration: 3000
 			})
 			// 清除 token 并跳转登录
 			uni.removeStorageSync('token')
@@ -83,7 +85,8 @@ addResponseInterceptor(
 		if (statusCode === 500) {
 			uni.showToast({
 				title: '服务器错误',
-				icon: 'none'
+				icon: 'none',
+				duration: 3000
 			})
 			return Promise.reject(res)
 		}
@@ -97,7 +100,8 @@ addResponseInterceptor(
 
 		uni.showToast({
 			title: error.message || '网络异常',
-			icon: 'none'
+			icon: 'none',
+			duration: 3000
 		})
 		return Promise.reject(error)
 	}

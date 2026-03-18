@@ -256,19 +256,20 @@ function handleQuery() {
 						top: 100%;
 						left: 2rpx;
 						right: 2rpx;
-						background: #ffffff;
+						// background: #ffffff;
+						box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+						background: #F8FBFF;
 						border: 2rpx solid #5599ff;
 						border-top: none;
 						border-radius: 0 0 14rpx 14rpx;
 						z-index: 20;
 						max-height: 360rpx;
 						overflow-y: auto;
-
 						.history-item {
 							display: flex;
 							justify-content: space-between;
 							align-items: center;
-							padding: 24rpx 30rpx;
+							padding: 22rpx 30rpx;
 							border-bottom: 2rpx solid #e0e0e0;
 
 							&:last-child {

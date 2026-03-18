@@ -86,9 +86,11 @@ const recordList = ref([
 
 onMounted(() => {
   const pages = getCurrentPages()
+  console.log("🚀 ~ records-pages:", pages)
   const currentPage = pages[pages.length - 1]
   const houseNo = currentPage.options.houseNumber || currentPage.query?.houseNumber
-  const roomNo = currentPage.options.roomNo
+  console.log("🚀 ~ records-houseNo:", houseNo)
+  // const roomNo = currentPage.options.roomNo
   if (houseNo) houseNumber.value = houseNo
 
   if (houseNo) {

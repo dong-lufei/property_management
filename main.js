@@ -69,6 +69,11 @@ async function trySilentLogin(userStore) {
           }
         } catch (e) {
           console.error('Openid 获取失败', e)
+          uni.showToast({
+            title: e.message || '获取Openid失败',
+            icon: 'none',
+            duration: 3000
+          })
         }
       }
     })
