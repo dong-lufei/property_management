@@ -1,10 +1,9 @@
 {
-	"pages": [ //pages数组中第一项表示应用启动页
+	"pages": [
 		{
 			"path": "pages/property-payment-inquiry/property-payment-inquiry",
 			"style": {
 				"navigationBarTitleText": "物业缴费",
-				// "navigationBarBackgroundColor": "#3B7FFF",
 				"navigationBarTextStyle": "black"
 			}
 		},

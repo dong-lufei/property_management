@@ -11,7 +11,10 @@ export const usePropertyStore = defineStore('property', () => {
   const roomNo = ref('') // 当前查询的房号
   const feeInfo = ref(null) // 费用信息
   const paymentHistory = ref([]) // 缴费记录
+  const searchHistory = ref([]) // 房号搜索历史（最多5条）
   const loading = ref(false) // 加载状态
+
+  const MAX_SEARCH_HISTORY = 5
 
   // ============ Getters ============
   const hasFeeInfo = computed(() => !!feeInfo.value)
@@ -58,6 +61,38 @@ export const usePropertyStore = defineStore('property', () => {
   }
 
   /**
+   * 添加搜索历史
+   */
+  function addSearchHistory(value) {
+    if (!value || !value.trim()) return
+    
+    const trimmedValue = value.trim()
+    const now = Date.now()
+    
+    // 检查是否已存在，存在则更新时间戳
+    const existingIndex = searchHistory.value.findIndex(item => item.value === trimmedValue)
+    if (existingIndex !== -1) {
+      searchHistory.value[existingIndex].timestamp = now
+    } else {
+      // 添加新记录
+      searchHistory.value.push({ value: trimmedValue, timestamp: now })
+    }
+    
+    // 保持最多5条，按时间戳降序排列
+    searchHistory.value.sort((a, b) => b.timestamp - a.timestamp)
+    if (searchHistory.value.length > MAX_SEARCH_HISTORY) {
+      searchHistory.value = searchHistory.value.slice(0, MAX_SEARCH_HISTORY)
+    }
+  }
+
+  /**
+   * 清除搜索历史
+   */
+  function clearSearchHistory() {
+    searchHistory.value = []
+  }
+
+  /**
    * 获取缴费记录
    */
   async function fetchPaymentHistory(params = {}) {
@@ -78,6 +113,7 @@ export const usePropertyStore = defineStore('property', () => {
     roomNo,
     feeInfo,
     paymentHistory,
+    searchHistory,
     loading,
     hasFeeInfo,
     totalAmount,
@@ -85,6 +121,8 @@ export const usePropertyStore = defineStore('property', () => {
     queryFee,
     clearFeeInfo,
     fetchPaymentHistory,
-    $persist: ['roomNo'] // 只持久化房号，方便下次查询
+    addSearchHistory,
+    clearSearchHistory,
+    $persist: ['roomNo', 'searchHistory']
   }
 })
