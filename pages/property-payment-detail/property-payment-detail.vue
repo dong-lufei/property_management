@@ -66,7 +66,8 @@
           </view>
         </view>
         <view class="button-group">
-          <view class="btn primary-btn" :class="{ 'is-disabled': !canPay || isPaying }" @click="handlePayment">
+          <!-- <view class="btn primary-btn" :class="{ 'is-disabled': !canPay || isPaying }" @click="handlePayment"> -->
+          <view class="btn primary-btn" :class="{ 'is-disabled': isPaying }" @click="handlePayment">
             <view v-if="isPaying" class="loading-spinner" style="margin-right:8rpx">
               <view class="spinner-circle"></view>
             </view>
@@ -137,28 +138,43 @@ async function loadDetail(roomNo) {
 }
 
 async function handlePayment() {
-  if (!canPay.value || isPaying.value) return;
+console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
+  
+  // if (!canPay.value || isPaying.value) return;
   isPaying.value = true;
   try {
     const billIds = (pmBillList.value || []).map(b => b.id).join(',')
     const openid = (userStore.userInfo && userStore.userInfo.openid) || uni.getStorageSync('openid') || ''
     const amount = feeAmount.value || ''
-    const resp = await http.get('/pm/bill/createPayOrder', {
+    const payOrderData = {
       billIds,
       openid,
       amount,
       remark: '备注'
-    })
+    }
+    console.log("🚀 ~ handlePayment ~ payOrderData:", payOrderData)
+    const resp = await http.get('/pm/bill/createPayOrder', payOrderData)
+    console.log("🚀 ~ handlePayment ~ resp:", resp)
     // if (resp && resp.payUrl) {
     //   uni.navigateTo({ url: resp.payUrl })
     // } else if (resp && resp.payInfo) {
-    const p = resp.payInfo || {}
+    // const p = resp.payInfo || {}
+    const paymentParams = {
+      provider: 'wxpay',
+      // timeStamp: String(p.timeStamp || p.timeStampSec || ''),
+      // nonceStr: p.nonceStr || '',
+      // package: p.package || '',
+      // signType: p.signType || 'MD5',
+      // paySign: p.paySign || '',
+      timeStamp: String(Date.now()),  // 时间戳从1970年1月1日至今的秒数，即当前的时间。
+      nonceStr: 'A1B2C3D4E5',  // 随机字符串，长度为32个字符以下
+      package: 'prepay_id=wx20180101abcdefg', // 统一下单接口返回的 prepay_id 参数值，提交格式如：prepay_id=xx。
+      signType: 'MD5', // 签名算法，应与后台下单时的值一致
+      paySign: 'onlyYou',
+    }
+    console.log("🚀 ~ handlePayment ~ paymentParams:", paymentParams)
     uni.requestPayment({
-      timeStamp: String(p.timeStamp || p.timeStampSec || ''),
-      nonceStr: p.nonceStr || '',
-      package: p.package || '',
-      signType: p.signType || 'MD5',
-      paySign: p.paySign || '',
+      ...paymentParams,
       success() {
         // 支付成功后的回调可选
       },
