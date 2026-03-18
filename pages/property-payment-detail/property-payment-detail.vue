@@ -4,77 +4,78 @@
       <view class="card-header">
         <text class="company-name">{{ companyName }}</text>
       </view>
-      <view class="card-body">
-        <view class="info-section">
-          <view class="info-row" style="margin-bottom: 5px">
-            <text class="label">应缴费用</text>
-            <text v-if="feeAmount" class="fee-amount">￥{{ feeAmount }}</text>
-          </view>
-          <view v-if="!pmBillList || pmBillList.length === 0" class="empty-state">
-            <text class="empty-text">暂无欠费账单</text>
-          </view>
-          <view v-if="pmBillList && pmBillList.length > 0" class="info-row">
-            <text class="label"></text>
-            <text class="arrears-text">有欠费，请尽快缴费</text>
-          </view>
-          <!-- <view v-if="feeAmount && paymentPeriod" class="info-row">
-            <text class="sub-label">缴费周期</text>
-            <text class="sub-value">{{ paymentPeriod }}</text>
-          </view> -->
-        </view>
-        <!-- 账单明细表格（表格化，三列） -->
-        <view class="pm-bill-table" v-if="pmBillList && pmBillList.length > 0">
-          <view class="pm-bill-header" style="display:flex; font-size: 26rpx;">
-            <view class="pm-bill-th"
-              style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-right: none;">费用名称</view>
-            <view class="pm-bill-th" style="width:20%; text-align:right; border:1rpx solid #ddd; padding:8rpx;">金额(元)
+      <!-- 添加外层 wrapper 用于阴影效果 -->
+      <view class="card-wrapper">
+        <view class="card-body">
+          <view class="info-section">
+            <view class="info-row" style="margin-bottom: 5px">
+              <text class="label">应缴费用</text>
+              <text v-if="feeAmount" class="fee-amount">￥{{ feeAmount }}</text>
             </view>
-            <view class="pm-bill-th"
-              style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-left: none;">账期</view>
-          </view>
-          <scroll-view class="pm-bill-body" scroll-y="true" style="height: 170rpx; font-size: 24rpx;">
-            <view class="pm-bill-row" v-for="(bill, idx) in pmBillList" :key="idx" style="display:flex;">
-              <view class="pm-bill-td"
-                style="width:40%; text-align:left; padding:8rpx;border-left:1px solid #eee;border-bottom:1px solid #eee;">
-                {{ bill.costName }}</view>
-              <view class="pm-bill-td"
-                style="width:20%; text-align:right; padding:8rpx;border:1px solid #eee;border-top:none;">{{
-                  formatAmount(bill.chargedAmount) }}</view>
-              <view class="pm-bill-td"
-                style="width:40%; text-align:left; padding:8rpx;border-right:1px solid #eee;border-bottom:1px solid #eee;">
-                {{ bill.paymentTerm }}</view>
+            <view v-if="!pmBillList || pmBillList.length === 0" class="empty-state">
+              <text class="empty-text">暂无欠费账单</text>
             </view>
-          </scroll-view>
-        </view>
-        <view class="divider-wrapper">
-          <view class="divider-circle left"></view>
-          <view class="divider"></view>
-          <view class="divider-circle right"></view>
-        </view>
-        <view class="info-section">
-          <view class="info-row">
-            <text class="sub-label">住户信息</text>
-            <text v-if="roomInfo" class="sub-value">{{ roomInfo }}</text>
-          </view>
-          <view class="info-row">
-            <text class="sub-label">户主信息</text>
-            <text v-if="ownerName" class="sub-value">{{ ownerName }}</text>
-          </view>
-          <view class="info-row">
-            <text class="sub-label">手机号</text>
-            <text v-if="phoneNumber" class="sub-value">{{ phoneNumber }}</text>
-          </view>
-        </view>
-        <view class="button-group">
-          <!-- <view class="btn primary-btn" :class="{ 'is-disabled': !canPay || isPaying }" @click="handlePayment"> -->
-          <view class="btn primary-btn" :class="{ 'is-disabled': isPaying }" @click="handlePayment">
-            <view v-if="isPaying" class="loading-spinner" style="margin-right:8rpx">
-              <view class="spinner-circle"></view>
+            <view v-if="pmBillList && pmBillList.length > 0" class="info-row">
+              <text class="label"></text>
+              <text class="arrears-text">有欠费，请尽快缴费</text>
             </view>
-            <text class="btn-text">立即缴费</text>
           </view>
-          <view class="btn secondary-btn" @click="handleQueryHistory">
-            <text class="btn-text">查询缴费记录</text>
+
+          <!-- 账单明细表格（表格化，三列） -->
+          <view class="pm-bill-table" v-if="pmBillList && pmBillList.length > 0">
+            <view class="pm-bill-header" style="display:flex; font-size: 26rpx;">
+              <view class="pm-bill-th"
+                style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-right: none;">费用名称</view>
+              <view class="pm-bill-th" style="width:20%; text-align:right; border:1rpx solid #ddd; padding:8rpx;">金额(元)
+              </view>
+              <view class="pm-bill-th"
+                style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-left: none;">账期</view>
+            </view>
+            <scroll-view class="pm-bill-body" scroll-y="true" style="height: 170rpx; font-size: 24rpx;">
+              <view class="pm-bill-row" v-for="(bill, idx) in pmBillList" :key="idx" style="display:flex;">
+                <view class="pm-bill-td"
+                  style="width:40%; text-align:left; padding:8rpx;border-left:1px solid #eee;border-bottom:1px solid #eee;">
+                  {{ bill.costName }}</view>
+                <view class="pm-bill-td"
+                  style="width:20%; text-align:right; padding:8rpx;border:1px solid #eee;border-top:none;">{{
+                    formatAmount(bill.chargedAmount) }}</view>
+                <view class="pm-bill-td"
+                  style="width:40%; text-align:left; padding:8rpx;border-right:1px solid #eee;border-bottom:1px solid #eee;">
+                  {{ bill.paymentTerm }}</view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 移除伪元素实现的孔 -->
+          <view class="divider-wrapper">
+            <view class="divider"></view>
+          </view>
+
+          <view class="info-section">
+            <view class="info-row">
+              <text class="sub-label">住户信息</text>
+              <text v-if="roomInfo" class="sub-value">{{ roomInfo }}</text>
+            </view>
+            <view class="info-row">
+              <text class="sub-label">户主信息</text>
+              <text v-if="ownerName" class="sub-value">{{ ownerName }}</text>
+            </view>
+            <view class="info-row">
+              <text class="sub-label">手机号</text>
+              <text v-if="phoneNumber" class="sub-value">{{ phoneNumber }}</text>
+            </view>
+          </view>
+
+          <view class="button-group">
+            <view class="btn primary-btn" :class="{ 'is-disabled': isPaying }" @click="handlePayment">
+              <view v-if="isPaying" class="loading-spinner" style="margin-right:8rpx">
+                <view class="spinner-circle"></view>
+              </view>
+              <text class="btn-text">立即缴费</text>
+            </view>
+            <view class="btn secondary-btn" @click="handleQueryHistory">
+              <text class="btn-text">查询缴费记录</text>
+            </view>
           </view>
         </view>
       </view>
@@ -82,6 +83,7 @@
   </view>
 </template>
 
+<!-- script 部分保持不变 -->
 <script setup>
 import { computed, ref } from 'vue'
 import { useUserStore } from '@/stores/user.js'
@@ -94,14 +96,13 @@ import { usePropertyStore } from "@/stores/property.js";
 const propertyStore = usePropertyStore();
 const companyName = ref("-");
 const feeAmount = ref("-");
-// const paymentPeriod = ref("2025年1月-2026年1月");
 const roomInfo = ref("-");
 const ownerName = ref("-");
 const phoneNumber = ref("-");
 const isPaying = ref(false);
-// 新增：账单明细数据
 const pmBillList = ref([]);
 const houseNumber = ref('')
+
 function formatAmount(value) {
   const n = Number(value);
   return Number.isNaN(n) ? '0.00' : n.toFixed(2);
@@ -115,7 +116,7 @@ onMounted(() => {
   console.log("🚀 ~ detail-roomNo:", roomNo)
 
   if (roomNo) {
-       houseNumber.value = roomNo;
+    houseNumber.value = roomNo;
     loadDetail(roomNo);
   }
 });
@@ -127,10 +128,7 @@ async function loadDetail(roomNo) {
     if (result) {
       companyName.value = result.companyName;
       feeAmount.value = result.amountNum;
-      // paymentPeriod.value = result.paymentPeriod;
-      // 新增：账单列表赋值
       pmBillList.value = result.pmBillList || [];
-      // houseNumber.value = roomNo;
       roomInfo.value = result.houseInfo;
       ownerName.value = result.ownerName;
       phoneNumber.value = result.phoneNumber;
@@ -146,9 +144,8 @@ async function loadDetail(roomNo) {
 }
 
 async function handlePayment() {
-console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
-  
-  // if (!canPay.value || isPaying.value) return;
+  console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
+
   isPaying.value = true;
   try {
     const billIds = (pmBillList.value || []).map(b => b.id).join(',')
@@ -163,21 +160,12 @@ console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
     console.log("🚀 ~ handlePayment ~ payOrderData:", payOrderData)
     const resp = await http.get('/pm/bill/createPayOrder', payOrderData)
     console.log("🚀 ~ handlePayment ~ resp:", resp)
-    // if (resp && resp.payUrl) {
-    //   uni.navigateTo({ url: resp.payUrl })
-    // } else if (resp && resp.payInfo) {
-    // const p = resp.payInfo || {}
     const paymentParams = {
       provider: 'wxpay',
-      // timeStamp: String(p.timeStamp || p.timeStampSec || ''),
-      // nonceStr: p.nonceStr || '',
-      // package: p.package || '',
-      // signType: p.signType || 'MD5',
-      // paySign: p.paySign || '',
-      timeStamp: String(Date.now()),  // 时间戳从1970年1月1日至今的秒数，即当前的时间。
-      nonceStr: 'A1B2C3D4E5',  // 随机字符串，长度为32个字符以下
-      package: 'prepay_id=wx20180101abcdefg', // 统一下单接口返回的 prepay_id 参数值，提交格式如：prepay_id=xx。
-      signType: 'MD5', // 签名算法，应与后台下单时的值一致
+      timeStamp: String(Date.now()),
+      nonceStr: 'A1B2C3D4E5',
+      package: 'prepay_id=wx20180101abcdefg',
+      signType: 'MD5',
       paySign: 'onlyYou',
     }
     console.log("🚀 ~ handlePayment ~ paymentParams:", paymentParams)
@@ -190,9 +178,6 @@ console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
         // 支付失败/取消
       }
     })
-    // } else {
-    // uni.showToast({ title: '未返回支付信息', icon: 'none' })
-    // }
   } catch (e) {
     console.error('支付请求失败', e)
     uni.showToast({
@@ -215,8 +200,10 @@ function handleQueryHistory() {
 
 <style lang="scss" scoped>
 .property-payment-detail-page {
+  --card-hole-radius: 282rpx;
+  	
   min-height: 100vh;
-  background: #f5f7fa;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
   padding-top: 52rpx;
   box-sizing: border-box;
 
@@ -240,18 +227,58 @@ function handleQueryHistory() {
       }
     }
 
-    .card-body {
+    /* 新增：外层 wrapper 用于阴影效果 */
+    .card-wrapper {
       position: absolute;
-      top: -56rpx;
+      top: 106rpx;
+      left: 0;
+      right: 0;
+      filter: drop-shadow(0 2.2px 6px rgba(0, 0, 0, 0.4));
+      z-index: 1;
+    }
+
+    .card-body {
       height: 1076rpx;
-      background: #ffffff;
-      box-shadow: 0rpx 8rpx 8rpx 0rpx #00000040;
+      background:
+        radial-gradient(circle at 0 var(--card-hole-radius),
+          transparent 14.5px,
+          /* 半径缩小一半：29px/2=14.5px */
+          rgba(0, 0, 0, 0) 15px,
+          /* 半径缩小一半：30px/2=15px */
+          transparent 18px
+          /* 半径缩小一半：36px/2=18px */
+        ),
+        radial-gradient(circle at 100% var(--card-hole-radius),
+          transparent 14.5px,
+          /* 半径缩小一半：29px/2=14.5px */
+          rgba(0, 0, 0, 0) 15px,
+          /* 半径缩小一半：30px/2=15px */
+          transparent 18px
+          /* 半径缩小一半：36px/2=18px */
+        ),
+        linear-gradient(145deg, #ffffff 0%, #fff 100%);
       border-radius: 16rpx;
       padding: 40rpx;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
       position: relative;
+
+      /* 挖孔效果 - 将孔的半径缩小一半 */
+      -webkit-mask-image:
+        radial-gradient(circle 15px at 0 var(--card-hole-radius), transparent 99%, black 100%),
+        /* 半径缩小一半：30px/2=15px */
+        radial-gradient(circle 15px at 100% var(--card-hole-radius), transparent 99%, black 100%),
+        /* 半径缩小一半：30px/2=15px */
+        linear-gradient(black, black);
+      mask-image:
+        radial-gradient(circle 15px at 0 var(--card-hole-radius), transparent 99%, black 100%),
+        /* 半径缩小一半：30px/2=15px */
+        radial-gradient(circle 15px at 100% var(--card-hole-radius), transparent 99%, black 100%),
+        /* 半径缩小一半：30px/2=15px */
+        linear-gradient(black, black);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
 
       .empty-state {
         flex: 1;
@@ -422,47 +449,8 @@ function handleQueryHistory() {
           background: #d9d9d9;
         }
 
-        .divider-circle {
-          position: absolute;
-          width: 36rpx;
-          height: 36rpx;
-          background: #fff;
-          border-radius: 50%;
-          top: 100%;
-          transform: translateY(-50%);
-          box-shadow: inset 0rpx 8rpx 8rpx 0rpx #00000040;
-          z-index: 2;
-
-          &.left {
-            left: -58rpx;
-            overflow: hidden;
-
-            &::before {
-              content: "";
-              position: absolute;
-              left: 0;
-              top: 0;
-              width: 50%;
-              height: 100%;
-              background: #f5f7fa;
-            }
-          }
-
-          &.right {
-            right: -58rpx;
-            overflow: hidden;
-
-            &::before {
-              content: "";
-              position: absolute;
-              right: 0;
-              top: 0;
-              width: 50%;
-              height: 100%;
-              background: #f5f7fa;
-            }
-          }
-        }
+        /* 移除伪元素实现的孔 */
+        /* .divider-circle 相关样式已移除 */
       }
 
       .button-group {

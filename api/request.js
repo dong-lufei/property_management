@@ -76,11 +76,11 @@ function request(options = {}) {
       timeout: options.timeout || config.timeout,
       dataType: 'json'
     }
-
+    
     try {
       // 执行请求拦截器
       requestOptions = await runInterceptors(requestInterceptors, requestOptions, true)
-
+      
       // 发起请求
       uni.request({
         ...requestOptions,
@@ -90,10 +90,12 @@ function request(options = {}) {
             const result = await runInterceptors(responseInterceptors, res, false)
             resolve(result)
           } catch (error) {
+            console.log("🚀 ~ request ~ error:", error)
             reject(error)
           }
         },
         fail: (err) => {
+          console.log("🚀 ~ request ~ err:", err)
           reject({
             code: -1,
             message: '网络请求失败',

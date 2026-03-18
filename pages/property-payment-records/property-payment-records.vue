@@ -140,7 +140,8 @@ async function loadRecords(roomNo) {
 <style lang="scss" scoped>
 .property-payment-records-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  // background: #f5f7fa;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
   padding: 0 30rpx;
   box-sizing: border-box;
   position: relative;
