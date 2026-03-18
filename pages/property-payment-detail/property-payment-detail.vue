@@ -91,12 +91,12 @@ const canPay = computed(() => pmBillList.value && pmBillList.value.length > 0)
 import { usePropertyStore } from "@/stores/property.js";
 
 const propertyStore = usePropertyStore();
-const companyName = ref("物业公司全称");
-const feeAmount = ref("334.1");
+const companyName = ref("-");
+const feeAmount = ref("-");
 // const paymentPeriod = ref("2025年1月-2026年1月");
-const roomInfo = ref("XX小区1-1-1001");
-const ownerName = ref("张**");
-const phoneNumber = ref("130******08");
+const roomInfo = ref("-");
+const ownerName = ref("-");
+const phoneNumber = ref("-");
 const isPaying = ref(false);
 // 新增：账单明细数据
 const pmBillList = ref([]);
@@ -121,15 +121,15 @@ async function loadDetail(roomNo) {
     const result = await propertyStore.queryFee(roomNo);
     console.log("🚀 ~ loadDetail ~ result:", result)
     if (result) {
-      companyName.value = result.companyName || "物业公司";
-      feeAmount.value = result.amountNum || "";
-      // paymentPeriod.value = result.paymentPeriod || "";
+      companyName.value = result.companyName;
+      feeAmount.value = result.amountNum;
+      // paymentPeriod.value = result.paymentPeriod;
       // 新增：账单列表赋值
       pmBillList.value = result.pmBillList || [];
-      houseNumber.value = roomNo
-      roomInfo.value = result.houseInfo || "";
-      ownerName.value = result.ownerName || "";
-      phoneNumber.value = result.phoneNumber || "";
+      houseNumber.value = roomNo;
+      roomInfo.value = result.houseInfo;
+      ownerName.value = result.ownerName;
+      phoneNumber.value = result.phoneNumber;
     }
   } catch (error) {
     console.error("加载详情失败:", error);
@@ -152,22 +152,22 @@ async function handlePayment() {
     // if (resp && resp.payUrl) {
     //   uni.navigateTo({ url: resp.payUrl })
     // } else if (resp && resp.payInfo) {
-      const p = resp.payInfo||{}
-      uni.requestPayment({
-        timeStamp: String(p.timeStamp || p.timeStampSec || ''),
-        nonceStr: p.nonceStr || '',
-        package: p.package || '',
-        signType: p.signType || 'MD5',
-        paySign: p.paySign || '',
-        success() {
-          // 支付成功后的回调可选
-        },
-        fail() {
-          // 支付失败/取消
-        }
-      })
+    const p = resp.payInfo || {}
+    uni.requestPayment({
+      timeStamp: String(p.timeStamp || p.timeStampSec || ''),
+      nonceStr: p.nonceStr || '',
+      package: p.package || '',
+      signType: p.signType || 'MD5',
+      paySign: p.paySign || '',
+      success() {
+        // 支付成功后的回调可选
+      },
+      fail() {
+        // 支付失败/取消
+      }
+    })
     // } else {
-      // uni.showToast({ title: '未返回支付信息', icon: 'none' })
+    // uni.showToast({ title: '未返回支付信息', icon: 'none' })
     // }
   } catch (e) {
     console.error('支付请求失败', e)
