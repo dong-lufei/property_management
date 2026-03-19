@@ -1,19 +1,23 @@
 {
-    "name" : "property-management",
-    "appid" : "__UNI__9C3D01B",
-    "description" : "",
-    "versionName" : "1.0.0",
-    "versionCode" : "100",
-    "transformPx" : false,
-    "mp-weixin" : {
-        "appid" : "wxfabadb053c6db515",
-        "setting" : {
-            "urlCheck" : false
-        },
-        "usingComponents" : true
+  "name": "property-management",
+  "appid": "__UNI__9C3D01B",
+  "description": "",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "wxfabadb053c6db515",
+    "setting": {
+      "urlCheck": false
     },
-    "uniStatistics" : {
-        "enable" : false
+    "lazyCodeLoading": "requiredComponents",
+    "optimization": {
+      "subPackages": true
     },
-    "vueVersion" : "3"
+    "usingComponents": true
+  },
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
 }

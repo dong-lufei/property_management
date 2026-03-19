@@ -1,6 +1,6 @@
 <template>
 	<view class="property-page">
-		<CustomNavbar title="物业缴费查询" backgroundColor="transparent" statusBarBgColor="transparent" />
+		<CustomNavbar title="物业缴费查询" :backButton="false" backgroundColor="transparent" statusBarBgColor="transparent" />
 		<!-- 顶部背景图 -->
 		<view class="banner-section">
 			<image class="banner-bg" src="/static/home-banner-bg.png" mode="aspectFill"></image>
