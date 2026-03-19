@@ -1,32 +1,31 @@
 {
-	"pages": [
-		{
-			"path": "pages/property-payment-inquiry/property-payment-inquiry",
-			"style": {
-				"navigationBarTitleText": "物业缴费",
-				"navigationBarTextStyle": "black"
-			}
-		},
-		{
-			"path": "pages/property-payment-detail/property-payment-detail",
-			"style": {
-				"navigationBarTitleText": "物业缴费详情",
-				"navigationBarTextStyle": "black"
-			}
-		},
-		{
-			"path": "pages/property-payment-records/property-payment-records",
-			"style": {
-				"navigationBarTitleText": "缴费明细",
-				"navigationBarTextStyle": "black"
-			}
-		}
-	],
-	"globalStyle": {
-		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "物业缴费",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
-	},
-	"uniIdRouter": {}
+  "pages": [
+    {
+      "path": "pages/property-payment-inquiry/property-payment-inquiry",
+      "style": {
+        "navigationBarTitleText": "物业缴费",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/property-payment-detail/property-payment-detail",
+      "style": {
+        "navigationBarTitleText": "物业缴费详情",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/property-payment-records/property-payment-records",
+      "style": {
+        "navigationBarTitleText": "缴费明细",
+        "navigationBarTextStyle": "black"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "物业缴费",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  }
 }

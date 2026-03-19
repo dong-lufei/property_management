@@ -5,7 +5,6 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, computed } from 'vue'
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   overlayOpacity: { type: Number, default: 0.5 },

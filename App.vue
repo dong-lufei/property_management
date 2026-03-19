@@ -1,15 +1,49 @@
-<script>
-	export default {
-		onLaunch: function() {
-			console.log('App Launch')
-		},
-		onShow: function() {
-			console.log('App Show')
-		},
-		onHide: function() {
-			console.log('App Hide')
-		}
-	}
+<script setup>
+import { onLaunch } from "@dcloudio/uni-app"
+import { useUserStore } from './stores/user.js'
+import { userApi } from './api/index.js'
+
+// 使用 Pinia 的全局用户状态
+const userStore = useUserStore()
+
+async function silentLoginIfNeeded() {
+  const info = userStore.userInfo
+  const hasOpenId = info && (info.openid || info.openidCache)
+  if (hasOpenId) return
+  await silentLogin()
+}
+
+async function silentLogin() {
+  if (typeof uni === 'undefined' || typeof uni.login !== 'function') return
+  try {
+    const loginRes = await new Promise((resolve, reject) => {
+      uni.login({ success: resolve, fail: reject })
+    })
+    const code = loginRes?.code
+    if (!code) return
+    const resp = await userApi.getOpenid(code)
+    const openid = resp?.openid
+    const unionid = resp?.unionid
+    if (openid) {
+      if (typeof userStore.setOpenIdInfo === 'function') {
+        userStore.setOpenIdInfo(openid, unionid)
+      } else if (typeof userStore.setUserInfo === 'function') {
+        userStore.setUserInfo({ openid, unionid })
+      }
+    }
+  } catch (e) {
+    console.error('Silent login error', e)
+  }
+}
+
+onLaunch((e) => {
+  const { extraData } = e?.referrerInfo ?? {}
+  console.log("【extraData 值是】：", JSON.stringify(extraData))
+  // 尝试从本地缓存初始化
+  if (typeof userStore.init === 'function') userStore.init()
+  // 静默登录流程
+  silentLoginIfNeeded()
+})
 </script>
 
 <style>

@@ -168,6 +168,14 @@ export const userApi = {
 	 */
 	updateUserInfo(data) {
 		return http.put('/user/info', data)
+	},
+
+	/**
+	 * 获取 OpenID（通过 code 换取 openid）
+	 * @param {string} code - 微信登录 code
+	 */
+	getOpenid(code) {
+		return http.get('/api/getOpenid', { code })
 	}
 }
 

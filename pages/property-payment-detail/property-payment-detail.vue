@@ -1,6 +1,6 @@
 <template>
   <view class="property-payment-detail-page">
-    <loading-overlay v-model="isLoadingOverlay" />
+    <LoadingOverlay v-model="isLoadingOverlay" />
     <view class="detail-card">
       <view class="card-header">
         <text class="company-name">{{ companyName }}</text>
@@ -24,24 +24,53 @@
 
           <!-- 账单明细表格（表格化，三列） -->
           <view class="pm-bill-table" v-if="pmBillList && pmBillList.length > 0">
-            <view class="pm-bill-header" style="display:flex; font-size: 26rpx;">
-              <view class="pm-bill-th"
-                style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-right: none;">费用名称</view>
-              <view class="pm-bill-th" style="width:20%; text-align:right; border:1rpx solid #ddd; padding:8rpx;">金额(元)
+            <view class="pm-bill-header" style="display: flex; font-size: 26rpx">
+              <view class="pm-bill-th" style="
+                  width: 40%;
+                  text-align: left;
+                  padding: 8rpx;
+                  border: 1rpx solid #ddd;
+                  border-right: none;
+                ">费用名称</view>
+              <view class="pm-bill-th" style="
+                  width: 20%;
+                  text-align: right;
+                  border: 1rpx solid #ddd;
+                  padding: 8rpx;
+                ">金额(元)
               </view>
-              <view class="pm-bill-th"
-                style="width:40%; text-align:left; padding:8rpx;border:1rpx solid #ddd;border-left: none;">账期</view>
+              <view class="pm-bill-th" style="
+                  width: 40%;
+                  text-align: left;
+                  padding: 8rpx;
+                  border: 1rpx solid #ddd;
+                  border-left: none;
+                ">账期</view>
             </view>
-            <scroll-view class="pm-bill-body" scroll-y="true" style="height: 170rpx; font-size: 24rpx;">
-              <view class="pm-bill-row" v-for="(bill, idx) in pmBillList" :key="idx" style="display:flex;">
-                <view class="pm-bill-td"
-                  style="width:40%; text-align:left; padding:8rpx;border-left:1px solid #eee;border-bottom:1px solid #eee;">
+            <scroll-view class="pm-bill-body" scroll-y="true" style="height: 170rpx; font-size: 24rpx">
+              <view class="pm-bill-row" v-for="(bill, idx) in pmBillList" :key="idx" style="display: flex">
+                <view class="pm-bill-td" style="
+                    width: 40%;
+                    text-align: left;
+                    padding: 8rpx;
+                    border-left: 1px solid #eee;
+                    border-bottom: 1px solid #eee;
+                  ">
                   {{ bill.costName }}</view>
-                <view class="pm-bill-td"
-                  style="width:20%; text-align:right; padding:8rpx;border:1px solid #eee;border-top:none;">{{
-                    formatAmount(bill.chargedAmount) }}</view>
-                <view class="pm-bill-td"
-                  style="width:40%; text-align:left; padding:8rpx;border-right:1px solid #eee;border-bottom:1px solid #eee;">
+                <view class="pm-bill-td" style="
+                    width: 20%;
+                    text-align: right;
+                    padding: 8rpx;
+                    border: 1px solid #eee;
+                    border-top: none;
+                  ">{{ formatAmount(bill.chargedAmount) }}</view>
+                <view class="pm-bill-td" style="
+                    width: 40%;
+                    text-align: left;
+                    padding: 8rpx;
+                    border-right: 1px solid #eee;
+                    border-bottom: 1px solid #eee;
+                  ">
                   {{ bill.paymentTerm }}</view>
               </view>
             </scroll-view>
@@ -63,13 +92,15 @@
             </view>
             <view class="info-row">
               <text class="sub-label">手机号</text>
-              <text v-if="phoneNumber" class="sub-value">{{ phoneNumber }}</text>
+              <text v-if="phoneNumber" class="sub-value">{{
+                phoneNumber
+              }}</text>
             </view>
           </view>
 
           <view class="button-group">
             <view class="btn primary-btn" :class="{ 'is-disabled': isPaying }" @click="handlePayment">
-              <view v-if="isPaying" class="loading-spinner" style="margin-right:8rpx">
+              <view v-if="isPaying" class="loading-spinner" style="margin-right: 8rpx">
                 <view class="spinner-circle"></view>
               </view>
               <text class="btn-text">立即缴费</text>
@@ -86,13 +117,13 @@
 
 <!-- script 部分保持不变 -->
 <script setup>
-import { computed, ref } from 'vue'
-import { useUserStore } from '@/stores/user.js'
-import http from '@/api/index.js'
-// import LoadingOverlay from '@/components/LoadingOverlay.vue'
-const userStore = useUserStore()
-const currentRoomNo = ref('')
-const canPay = computed(() => pmBillList.value && pmBillList.value.length > 0)
+import { computed, ref } from "vue";
+import { useUserStore } from "@/stores/user.js";
+import http from "@/api/index.js";
+
+const userStore = useUserStore();
+const currentRoomNo = ref("");
+const canPay = computed(() => pmBillList.value && pmBillList.value.length > 0);
 import { usePropertyStore } from "@/stores/property.js";
 
 const propertyStore = usePropertyStore();
@@ -103,20 +134,20 @@ const ownerName = ref("-");
 const phoneNumber = ref("-");
 const isPaying = ref(false);
 const pmBillList = ref([]);
-const houseNumber = ref('')
-const isLoadingOverlay = ref(false)
+const houseNumber = ref("");
+const isLoadingOverlay = ref(false);
 
 function formatAmount(value) {
   const n = Number(value);
-  return Number.isNaN(n) ? '0.00' : n.toFixed(2);
+  return Number.isNaN(n) ? "0.00" : n.toFixed(2);
 }
 
 onMounted(() => {
   const pages = getCurrentPages();
-  console.log("🚀 ~ detail-pages:", pages)
+  console.log("🚀 ~ detail-pages:", pages);
   const currentPage = pages[pages.length - 1];
   const roomNo = currentPage.options.roomNo;
-  console.log("🚀 ~ detail-roomNo:", roomNo)
+  console.log("🚀 ~ detail-roomNo:", roomNo);
 
   if (roomNo) {
     houseNumber.value = roomNo;
@@ -127,9 +158,9 @@ onMounted(() => {
 async function loadDetail(roomNo) {
   try {
     // 显示全屏加载蒙层，防止在请求进行时页面交互
-    isLoadingOverlay.value = true
+    isLoadingOverlay.value = true;
     const result = await propertyStore.queryFee(roomNo);
-    console.log("🚀 ~ loadDetail ~ result:", result)
+    console.log("🚀 ~ loadDetail ~ result:", result);
     if (result) {
       companyName.value = result.companyName;
       feeAmount.value = result.amountNum;
@@ -141,43 +172,50 @@ async function loadDetail(roomNo) {
   } catch (error) {
     console.error("加载详情失败:", error);
     uni.showToast({
-      title: error.message || '加载详情失败',
-      icon: 'none',
-      duration: 3000
+      title: error.message || "加载详情失败",
+      icon: "none",
+      duration: 3000,
     });
   } finally {
     // 关闭全屏加载蒙层
-    isLoadingOverlay.value = false
-    try { uni.hideLoading() } catch (e) { /* ignore */ }
+    isLoadingOverlay.value = false;
+    try {
+      uni.hideLoading();
+    } catch (e) {
+      /* ignore */
+    }
   }
 }
 
 async function handlePayment() {
-  console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
+  console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment);
 
   isPaying.value = true;
   try {
-    const billIds = (pmBillList.value || []).map(b => b.id).join(',')
-    const openid = (userStore.userInfo && userStore.userInfo.openid) || uni.getStorageSync('openid') || ''
-    const amount = feeAmount.value || ''
+    const billIds = (pmBillList.value || []).map((b) => b.id).join(",");
+    const openid =
+      (userStore.userInfo && userStore.userInfo.openid) ||
+      uni.getStorageSync("openid") ||
+      "";
+    const amount = feeAmount.value || "";
     const payOrderData = {
       billIds,
       openid,
       amount,
-      remark: '备注'
-    }
-    console.log("🚀 ~ handlePayment ~ payOrderData:", payOrderData)
-    const resp = await http.get('/pm/bill/createPayOrder', payOrderData)
-    console.log("🚀 ~ handlePayment ~ resp:", resp)
+      remark: "备注",
+    };
+    console.log("🚀 ~ handlePayment ~ payOrderData:", payOrderData);
+    const resp = await http.get("/pm/bill/createPayOrder", payOrderData);
+    console.log("🚀 ~ handlePayment ~ resp:", resp);
     const paymentParams = {
-      provider: 'wxpay',
+      provider: "wxpay",
       timeStamp: String(Date.now()),
-      nonceStr: 'A1B2C3D4E5',
-      package: 'prepay_id=wx20180101abcdefg',
-      signType: 'MD5',
-      paySign: 'onlyYou',
-    }
-    console.log("🚀 ~ handlePayment ~ paymentParams:", paymentParams)
+      nonceStr: "A1B2C3D4E5",
+      package: "prepay_id=wx20180101abcdefg",
+      signType: "MD5",
+      paySign: "onlyYou",
+    };
+    console.log("🚀 ~ handlePayment ~ paymentParams:", paymentParams);
     uni.requestPayment({
       ...paymentParams,
       success() {
@@ -185,22 +223,22 @@ async function handlePayment() {
       },
       fail() {
         // 支付失败/取消
-      }
-    })
+      },
+    });
   } catch (e) {
-    console.error('支付请求失败', e)
+    console.error("支付请求失败", e);
     uni.showToast({
-      title: e.message || '支付请求失败',
-      icon: 'none',
-      duration: 3000
+      title: e.message || "支付请求失败",
+      icon: "none",
+      duration: 3000,
     });
   } finally {
-    isPaying.value = false
+    isPaying.value = false;
   }
 }
 
 function handleQueryHistory() {
-  console.log("传递的房号:", houseNumber.value)
+  console.log("传递的房号:", houseNumber.value);
   uni.navigateTo({
     url: `/pages/property-payment-records/property-payment-records?houseNumber=${encodeURIComponent(houseNumber.value)}`,
   });
@@ -210,7 +248,7 @@ function handleQueryHistory() {
 <style lang="scss" scoped>
 .property-payment-detail-page {
   --card-hole-radius: 292rpx;
-  	
+
   min-height: 100vh;
   background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
   padding-top: 52rpx;
@@ -509,5 +547,7 @@ function handleQueryHistory() {
           }
         }
       }
+    }
+  }
 }
 </style>
