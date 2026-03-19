@@ -32,8 +32,17 @@ async function silentLogin() {
         userStore.setUserInfo({ openid, unionid })
       }
     }
-  } catch (e) {
-    console.error('Silent login error', e)
+  } catch (error) {
+    console.error('silentLogin-catch-error:', error)
+    // if (!error.includes('timeout')) {
+    //   setTimeout(() => {
+    //     uni.showToast({
+    //       title: error.message || "加载详情失败",
+    //       icon: "none",
+    //       duration: 3000,
+    //     });
+    //   });
+    // }
   }
 }
 
@@ -47,5 +56,5 @@ onLaunch((e) => {
 </script>
 
 <style>
-	/*每个页面公共css */
+/*每个页面公共css */
 </style>

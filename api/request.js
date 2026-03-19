@@ -1,160 +1,140 @@
 /**
- * uni-app 请求封装
- * 支持：拦截器、超时、baseURL、token、请求/响应拦截
+ * alova 请求封装
+ * 基于 @alova/adapter-uniapp 适配器
+ * 支持：拦截器、超时、baseURL、token、请求/响应拦截、重试机制
  */
 
-// 请求配置
+import { createAlova } from "alova";
+import AdapterUniapp from "@alova/adapter-uniapp";
+
+const BASE_URL = "http://192.168.1.123:8088/wuye-api";
+
 const config = {
-  baseURL: '', // 接口基础地址
-  timeout: 3000, // 默认超时时间 10秒
-  header: {
-    'Content-Type': 'application/json'
-  }
-}
+  timeout: 3000,
+};
 
-// 请求拦截器列表
-const requestInterceptors = []
-// 响应拦截器列表
-const responseInterceptors = []
+export const alovaInst = createAlova({
+  baseURL: BASE_URL,
+  timeout: config.timeout,
+  ...AdapterUniapp(),
 
-/**
- * 添加请求拦截器
- * @param {Function} onFulfilled - 请求发送前处理
- * @param {Function} onRejected - 请求错误处理
- */
-function addRequestInterceptor(onFulfilled, onRejected) {
-  requestInterceptors.push({ onFulfilled, onRejected })
-}
-
-/**
- * 添加响应拦截器
- * @param {Function} onFulfilled - 响应成功处理
- * @param {Function} onRejected - 响应错误处理
- */
-function addResponseInterceptor(onFulfilled, onRejected) {
-  responseInterceptors.push({ onFulfilled, onRejected })
-}
-
-/**
- * 执行拦截器链
- * @param {Array} interceptors - 拦截器数组
- * @param {any} data - 初始数据
- * @param {boolean} isRequest - 是否为请求拦截器
- */
-async function runInterceptors(interceptors, data, isRequest = true) {
-  let result = data
-  for (const interceptor of interceptors) {
-    try {
-      if (isRequest && interceptor.onFulfilled) {
-        result = await interceptor.onFulfilled(result)
-      } else if (!isRequest && interceptor.onFulfilled) {
-        result = await interceptor.onFulfilled(result)
-      }
-    } catch (error) {
-      if (isRequest && interceptor.onRejected) {
-        result = await interceptor.onRejected(error)
-      } else if (!isRequest && interceptor.onRejected) {
-        throw await interceptor.onRejected(error)
-      }
+  beforeRequest(method) {
+    const token = uni.getStorageSync("token");
+    if (token) {
+      method.config.headers = {
+        ...method.config.headers,
+        Authorization: `Bearer ${token}`,
+      };
     }
-  }
-  return result
-}
+  },
+
+  responded(response, method) {
+    const { statusCode, data, errMsg } = response || {};
+    console.log("🚀 ~ statusCode, data, errMsg:", statusCode, data, errMsg);
+
+    if (statusCode >= 400) {
+      if (statusCode === 401) {
+        uni.showToast({
+          title: "登录已过期",
+          icon: "none",
+          duration: 3000,
+        });
+        uni.removeStorageSync("token");
+        uni.navigateTo({
+          url: "/pages/login/login",
+        });
+      } else if (statusCode === 500) {
+        uni.showToast({
+          title: "服务器错误",
+          icon: "none",
+          duration: 3000,
+        });
+      } else {
+        uni.showToast({
+          title: "网络请求失败",
+          icon: "none",
+          duration: 3000,
+        });
+      }
+      return Promise.reject(response);
+    }
+
+    if (data.code === 200 || data.code === 0) {
+      return data.data || data;
+    }
+
+    uni.showToast({
+      title: data.message || "请求失败",
+      icon: "none",
+      duration: 3000,
+    });
+    return Promise.reject(data);
+  },
+  responsedByThrowError(err, method) {
+    console.log("🚀 ~ responsedByThrowError-err:", err);
+    // // 处理请求级错误（timeout、网络断开等）
+    // const errMsg = err?.errMsg || err?.message || "";
+    // console.log("🚀 ~ xxx-errMsg:", errMsg)
+    // if (errMsg.includes("timeout")) {
+    //   uni.showToast({
+    //     title: "请求超时，请稍后重试",
+    //     icon: "none",
+    //     duration: 3000,
+    //   });
+    // } else {
+    //   uni.showToast({
+    //     title: "网络异常，请检查网络连接",
+    //     icon: "none",
+    //     duration: 3000,
+    //   });
+    // }
+    return Promise.reject(err);
+  },
+});
 
 /**
- * 基础请求方法
- * @param {Object} options - 请求选项
+ * 重试机制配置
+ * 用于重要的请求，自动处理网络波动和临时故障
  */
-function request(options = {}) {
-  return new Promise(async (resolve, reject) => {
-    // 合并配置
-    let requestOptions = {
-      url: `${config.baseURL}${options.url || ''}`,
-      method: options.method || 'GET',
-      data: options.data || {},
-      header: { ...config.header, ...options.header },
-      timeout: options.timeout || config.timeout,
-      dataType: 'json'
-    }
-    
-    try {
-      // 执行请求拦截器
-      requestOptions = await runInterceptors(requestInterceptors, requestOptions, true)
-      
-      // 发起请求
-      uni.request({
-        ...requestOptions,
-        success: async (res) => {
-          try {
-            // 执行响应拦截器
-            const result = await runInterceptors(responseInterceptors, res, false)
-            resolve(result)
-          } catch (error) {
-            console.log("🚀 ~ request ~ error:", error)
-            reject(error)
-          }
-        },
-        fail: (err) => {
-          console.log("🚀 ~ request ~ err:", err)
-          reject({
-            code: -1,
-            message: '网络请求失败',
-            error: err
-          })
+export const retryConfig = {
+  retry: 3,
+  backoff: {
+    delay: 1000,
+    multiplier: 2,
+  },
+};
+
+/**
+ * 带重试的请求方法
+ * @param {Function} methodFn - 请求方法，如 () => alovaInst.Get('/xxx')
+ * @param {Object} options - 重试配置，默认使用 retryConfig
+ */
+export async function retryRequest(methodFn, options = retryConfig) {
+  return new Promise((resolve, reject) => {
+    let attempt = 0;
+    const maxAttempts = options.retry + 1;
+
+    const attemptRequest = async () => {
+      attempt++;
+      try {
+        const result = await methodFn();
+        resolve(result);
+      } catch (err) {
+        if (attempt >= maxAttempts) {
+          reject(err);
+        } else {
+          const delay =
+            options.backoff.delay *
+            Math.pow(options.backoff.multiplier, attempt - 1);
+          setTimeout(attemptRequest, delay);
         }
-      })
-    } catch (error) {
-      reject(error)
-    }
-  })
+      }
+    };
+
+    attemptRequest();
+  });
 }
 
-// HTTP 方法快捷方式
-const http = {
-  get(url, params = {}, options = {}) {
-    return request({
-      url,
-      method: 'GET',
-      data: params,
-      ...options
-    })
-  },
+export { config };
 
-  post(url, data = {}, options = {}) {
-    return request({
-      url,
-      method: 'POST',
-      data,
-      ...options
-    })
-  },
-
-  put(url, data = {}, options = {}) {
-    return request({
-      url,
-      method: 'PUT',
-      data,
-      ...options
-    })
-  },
-
-  delete(url, params = {}, options = {}) {
-    return request({
-      url,
-      method: 'DELETE',
-      data: params,
-      ...options
-    })
-  }
-}
-
-// 导出
-export {
-  config,
-  addRequestInterceptor,
-  addResponseInterceptor,
-  request,
-  http
-}
-
-export default http
+export default alovaInst;

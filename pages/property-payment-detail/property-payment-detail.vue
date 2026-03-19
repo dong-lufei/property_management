@@ -170,15 +170,17 @@ async function loadDetail(roomNo) {
       phoneNumber.value = result.phoneNumber;
     }
   } catch (error) {
-    console.error("加载详情调用失败:", error);
+    console.log("🚀 ~ loadDetail ~ error:", error);
 
-    setTimeout(() => {
-      uni.showToast({
-        title: error.message || "加载详情失败",
-        icon: "none",
-        duration: 3000,
-      });
-    },);
+    // if (!error.errMsg.includes('timeout')) {
+    //   setTimeout(() => {
+    //     uni.showToast({
+    //       title: error.message || "加载详情失败",
+    //       icon: "none",
+    //       duration: 3000,
+    //     });
+    //   });
+    // }
   } finally {
     // 关闭全屏加载蒙层
     isLoadingOverlay.value = false;
@@ -233,11 +235,11 @@ async function handlePayment() {
     });
   } catch (e) {
     console.error("支付请求失败", e);
-    uni.showToast({
-      title: e.message || "支付请求失败",
-      icon: "none",
-      duration: 3000,
-    });
+    // uni.showToast({
+    //   title: e.message || "支付请求失败",
+    //   icon: "none",
+    //   duration: 3000,
+    // });
   } finally {
     isLoadingOverlay.value = false;
     isPaying.value = false;
