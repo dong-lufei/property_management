@@ -7,9 +7,9 @@ import { ref, computed } from 'vue'
 
 export const useUserStore = defineStore('user', () => {
   // ============ State ============
-  const token = ref('')
-  const userInfo = ref(null)
-  const isLogin = computed(() => !!token.value)
+  const token = ref('') // 用户登录令牌
+  const userInfo = ref(null) // 用户信息对象
+  const isLogin = computed(() => !!token.value) // 是否已登录
 
   // ============ Actions ============
   

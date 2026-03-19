@@ -1,12 +1,11 @@
 <template>
   <view class="property-payment-detail-page">
-    <CustomNavbar title="物业缴费详情" />
+    <CustomNavbar title="物业缴费详情" backgroundColor="transparent" statusBarBgColor="transparent" />
     <LoadingOverlay v-model="isLoadingOverlay" />
     <view class="detail-card">
       <view class="card-header">
         <text class="company-name">{{ companyName }}</text>
       </view>
-      <!-- 添加外层 wrapper 用于阴影效果 -->
       <view class="card-wrapper">
         <view class="card-body">
           <view class="info-section">
@@ -179,7 +178,7 @@ async function loadDetail(roomNo) {
         icon: "none",
         duration: 3000,
       });
-    }, );
+    },);
   } finally {
     // 关闭全屏加载蒙层
     isLoadingOverlay.value = false;
@@ -258,7 +257,7 @@ function handleQueryHistory() {
   --card-hole-radius: 293rpx;
 
   min-height: 100vh;
-  background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
+  background: linear-gradient(180deg, #E6F4FF 0%, #FFFFFF 40%, #F5F7FA 100%);
   box-sizing: border-box;
 
   .detail-card {
@@ -281,12 +280,10 @@ function handleQueryHistory() {
       }
     }
 
-    /* 新增：外层 wrapper 用于阴影效果 */
     .card-wrapper {
       position: absolute;
-      top: 84rpx;
-      left: 0;
-      right: 0;
+      width: 100%;
+      top: 104rpx;
       filter: drop-shadow(0 2.2px 6px rgba(0, 0, 0, 0.4));
       z-index: 1;
     }

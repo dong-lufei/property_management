@@ -34,7 +34,7 @@ const props = defineProps({
   backButton: { type: Boolean, default: true },
   backButtonColor: { type: String, default: '#333333' },
   statusBarBgColor: { type: String, default: '#FFFFFF' },
-  borderBottom: { type: Boolean, default: false }
+  borderBottom: { type: Boolean, default: true }
 })
 
 const emit = defineEmits(['back'])

@@ -1,7 +1,8 @@
 <template>
   <view class="property-payment-records-page">
-    <CustomNavbar title="缴费明细" />
+    <CustomNavbar title="缴费明细" backgroundColor="transparent" statusBarBgColor="transparent" />
     <LoadingOverlay v-model="isLoadingOverlay" />
+
     <view class="header-section">
       <text class="title">缴费明细</text>
       <text class="room-info">{{ roomInfo }}</text>
@@ -10,7 +11,6 @@
         <view class="dropdown-arrow" :class="{ 'is-open': isDropdownOpen }"></view>
       </view>
     </view>
-
     <view v-if="isDropdownOpen" class="dropdown-options">
       <view v-for="option in periodOptions" :key="option.value" class="dropdown-option" @click="selectPeriod(option)">
         {{ option.label }}
@@ -146,12 +146,9 @@ async function loadRecords(roomNo) {
 <style lang="scss" scoped>
 .property-payment-records-page {
   min-height: 100vh;
-  // background: #f5f7fa;
-  background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
-  // padding: 0 30rpx;
+  background: linear-gradient(180deg, #E6F4FF 0%, #FFFFFF 30%, #F5F7FA 100%);
   box-sizing: border-box;
   position: relative;
-  // padding-top: 42rpx;
 
   .header-section {
     display: flex;
@@ -159,14 +156,6 @@ async function loadRecords(roomNo) {
     justify-content: space-between;
     width: calc(100% - 60rpx);
     margin: 42rpx auto 0;
-
-    .title {
-      font-family: PingFang SC;
-      font-weight: 700;
-      font-size: 32rpx;
-      color: #333333;
-      padding-left: 42rpx;
-    }
 
     .room-info {
       font-weight: 400;
@@ -202,7 +191,7 @@ async function loadRecords(roomNo) {
 
   .dropdown-options {
     position: absolute;
-    top: 100rpx;
+    top: 180rpx;
     right: 30rpx;
     background: #FFFFFF;
     border-radius: 16rpx;
@@ -230,7 +219,7 @@ async function loadRecords(roomNo) {
 
   .records-list {
     width: calc(100% - 60rpx);
-    margin: 42rpx auto 0;
+    margin: 0 auto;
     padding-bottom: 40rpx;
 
     .record-card {

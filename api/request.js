@@ -6,7 +6,7 @@
 // 请求配置
 const config = {
   baseURL: '', // 接口基础地址
-  timeout: 10000, // 默认超时时间 10秒
+  timeout: 3000, // 默认超时时间 10秒
   header: {
     'Content-Type': 'application/json'
   }

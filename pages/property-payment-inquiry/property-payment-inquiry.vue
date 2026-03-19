@@ -1,6 +1,6 @@
 <template>
 	<view class="property-page">
-		<CustomNavbar title="物业缴费查询" />
+		<CustomNavbar title="物业缴费查询" backgroundColor="transparent" statusBarBgColor="transparent" />
 		<!-- 顶部背景图 -->
 		<view class="banner-section">
 			<image class="banner-bg" src="/static/home-banner-bg.png" mode="aspectFill"></image>
@@ -150,6 +150,7 @@ function handleQuery() {
 		console.error("导航失败:", error);
 	} finally {
 		loading.value = false;
+		roomNo.value="";
 	}
 }
 
@@ -159,15 +160,13 @@ function handleQuery() {
 <style lang="scss" scoped>
 .property-page {
 	min-height: 100vh;
-	// background: #f5f7fa;
-	background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
+	background: linear-gradient(180deg, #E6F4FF 0%, #FFFFFF 50%, #F5F7FA 100%);
 	position: relative;
 
 	.banner-section {
 		width: 100%;
 		height: 430rpx;
 		margin-top: 34rpx;
-
 		.banner-bg {
 			width: 100%;
 			height: 100%;
@@ -176,7 +175,7 @@ function handleQuery() {
 
 	.query-card-wrapper {
 		position: absolute;
-		top: 566rpx;
+		top: 558rpx;
 		left: 30rpx;
 		right: 30rpx;
 		padding: 2rpx;

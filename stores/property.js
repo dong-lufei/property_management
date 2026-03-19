@@ -14,11 +14,11 @@ export const usePropertyStore = defineStore('property', () => {
   const searchHistory = ref([]) // 房号搜索历史（最多5条）
   const loading = ref(false) // 加载状态
 
-  const MAX_SEARCH_HISTORY = 5
+  const MAX_SEARCH_HISTORY = 5 // 搜索历史最大条数
 
   // ============ Getters ============
-  const hasFeeInfo = computed(() => !!feeInfo.value)
-  const totalAmount = computed(() => {
+  const hasFeeInfo = computed(() => !!feeInfo.value) // 是否有费用信息
+  const totalAmount = computed(() => { // 总费用金额
     if (!feeInfo.value) return 0
     return feeInfo.value.totalAmount || 0
   })
@@ -45,7 +45,6 @@ export const usePropertyStore = defineStore('property', () => {
       roomNo.value = no
       return res
     } catch (error) {
-      // console.error('查询费用被调用失败:', error)
       throw error
     } finally {
       loading.value = false
