@@ -1,5 +1,6 @@
 <template>
   <view class="property-payment-detail-page">
+    <CustomNavbar title="物业缴费详情" />
     <LoadingOverlay v-model="isLoadingOverlay" />
     <view class="detail-card">
       <view class="card-header">
@@ -258,12 +259,11 @@ function handleQueryHistory() {
 
   min-height: 100vh;
   background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
-  padding-top: 52rpx;
   box-sizing: border-box;
 
   .detail-card {
     position: relative;
-    margin: 0 30rpx;
+    margin: 94rpx 30rpx 30rpx;
     box-sizing: border-box;
 
     .card-header {
@@ -292,7 +292,7 @@ function handleQueryHistory() {
     }
 
     .card-body {
-      height: 1076rpx;
+      height: 944rpx;
       background:
         radial-gradient(circle at 0 var(--card-hole-radius),
           transparent 14.5px,

@@ -1,5 +1,6 @@
 <template>
   <view class="property-payment-records-page">
+    <CustomNavbar title="缴费明细" />
     <LoadingOverlay v-model="isLoadingOverlay" />
     <view class="header-section">
       <text class="title">缴费明细</text>
@@ -147,15 +148,17 @@ async function loadRecords(roomNo) {
   min-height: 100vh;
   // background: #f5f7fa;
   background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
-  padding: 0 30rpx;
+  // padding: 0 30rpx;
   box-sizing: border-box;
   position: relative;
-  padding-top: 42rpx;
+  // padding-top: 42rpx;
 
   .header-section {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: calc(100% - 60rpx);
+    margin: 42rpx auto 0;
 
     .title {
       font-family: PingFang SC;
@@ -226,6 +229,8 @@ async function loadRecords(roomNo) {
   }
 
   .records-list {
+    width: calc(100% - 60rpx);
+    margin: 42rpx auto 0;
     padding-bottom: 40rpx;
 
     .record-card {

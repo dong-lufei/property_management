@@ -1,5 +1,6 @@
 <template>
 	<view class="property-page">
+		<CustomNavbar title="物业缴费查询" />
 		<!-- 顶部背景图 -->
 		<view class="banner-section">
 			<image class="banner-bg" src="/static/home-banner-bg.png" mode="aspectFill"></image>
@@ -48,6 +49,7 @@
 
 <script setup>
 import { usePropertyStore } from "@/stores/property.js";
+// import CustomNavbar from "@/components/CustomNavbar/CustomNavbar.vue";
 
 const propertyStore = usePropertyStore();
 const roomNo = ref("");
@@ -164,6 +166,7 @@ function handleQuery() {
 	.banner-section {
 		width: 100%;
 		height: 430rpx;
+		margin-top: 34rpx;
 
 		.banner-bg {
 			width: 100%;
@@ -173,7 +176,7 @@ function handleQuery() {
 
 	.query-card-wrapper {
 		position: absolute;
-		top: 366rpx;
+		top: 566rpx;
 		left: 30rpx;
 		right: 30rpx;
 		padding: 2rpx;
@@ -266,6 +269,7 @@ function handleQuery() {
 						z-index: 20;
 						max-height: 360rpx;
 						overflow-y: auto;
+
 						.history-item {
 							display: flex;
 							justify-content: space-between;

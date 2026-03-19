@@ -1,10 +1,11 @@
 <script setup>
 import { onLaunch } from "@dcloudio/uni-app"
 import { useUserStore } from './stores/user.js'
+import { useNavbarStore } from './stores/navbar.js'
 import { userApi } from './api/index.js'
 
-// 使用 Pinia 的全局用户状态
 const userStore = useUserStore()
+const navbarStore = useNavbarStore()
 
 async function silentLoginIfNeeded() {
   const info = userStore.userInfo
@@ -39,10 +40,9 @@ async function silentLogin() {
 onLaunch((e) => {
   const { extraData } = e?.referrerInfo ?? {}
   console.log("【extraData 值是】：", JSON.stringify(extraData))
-  // 尝试从本地缓存初始化
   if (typeof userStore.init === 'function') userStore.init()
-  // 静默登录流程
   silentLoginIfNeeded()
+  navbarStore.initNavConfig()
 })
 </script>
 

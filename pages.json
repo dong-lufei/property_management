@@ -3,22 +3,19 @@
     {
       "path": "pages/property-payment-inquiry/property-payment-inquiry",
       "style": {
-        "navigationBarTitleText": "物业缴费",
-        "navigationBarTextStyle": "black"
+        "navigationStyle": "custom"
       }
     },
     {
       "path": "pages/property-payment-detail/property-payment-detail",
       "style": {
-        "navigationBarTitleText": "物业缴费详情",
-        "navigationBarTextStyle": "black"
+        "navigationStyle": "custom"
       }
     },
     {
       "path": "pages/property-payment-records/property-payment-records",
       "style": {
-        "navigationBarTitleText": "缴费明细",
-        "navigationBarTextStyle": "black"
+        "navigationStyle": "custom"
       }
     }
   ],
