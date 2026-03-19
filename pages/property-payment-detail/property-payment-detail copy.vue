@@ -1,6 +1,6 @@
 <template>
   <view class="property-payment-detail-page">
-    <LoadingOverlay v-model="isLoadingOverlay" />
+    <loading-overlay v-model="isLoadingOverlay" />
     <!-- 全屏加载遮罩 -->
     <view v-if="isLoadingOverlay" class="loading-overlay" aria-label="loading-overlay">
       <view class="spinner"></view>

@@ -1,6 +1,6 @@
 <template>
   <view class="property-payment-detail-page">
-    <LoadingOverlay v-model="isLoadingOverlay" />
+    <loading-overlay v-model="isLoadingOverlay" />
     <view class="detail-card">
       <view class="card-header">
         <text class="company-name">{{ companyName }}</text>
@@ -89,7 +89,7 @@
 import { computed, ref } from 'vue'
 import { useUserStore } from '@/stores/user.js'
 import http from '@/api/index.js'
-import LoadingOverlay from '@/components/LoadingOverlay.vue'
+// import LoadingOverlay from '@/components/LoadingOverlay.vue'
 const userStore = useUserStore()
 const currentRoomNo = ref('')
 const canPay = computed(() => pmBillList.value && pmBillList.value.length > 0)
