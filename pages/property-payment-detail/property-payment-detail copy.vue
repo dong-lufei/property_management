@@ -1,5 +1,10 @@
 <template>
   <view class="property-payment-detail-page">
+    <LoadingOverlay v-model="isLoadingOverlay" />
+    <!-- 全屏加载遮罩 -->
+    <view v-if="isLoadingOverlay" class="loading-overlay" aria-label="loading-overlay">
+      <view class="spinner"></view>
+    </view>
     <view class="detail-card">
       <view class="card-header">
         <text class="company-name">{{ companyName }}</text>
@@ -86,6 +91,7 @@
 import { computed, ref } from 'vue'
 import { useUserStore } from '@/stores/user.js'
 import http from '@/api/index.js'
+import LoadingOverlay from '@/components/LoadingOverlay.vue'
 const userStore = useUserStore()
 const currentRoomNo = ref('')
 const canPay = computed(() => pmBillList.value && pmBillList.value.length > 0)
@@ -102,6 +108,7 @@ const isPaying = ref(false);
 // 新增：账单明细数据
 const pmBillList = ref([]);
 const houseNumber = ref('')
+const isLoadingOverlay = ref(false)
 function formatAmount(value) {
   const n = Number(value);
   return Number.isNaN(n) ? '0.00' : n.toFixed(2);
@@ -122,6 +129,8 @@ onMounted(() => {
 
 async function loadDetail(roomNo) {
   try {
+    // 显示全屏加载蒙层，防止在请求进行时页面交互
+    isLoadingOverlay.value = true
     const result = await propertyStore.queryFee(roomNo);
     console.log("🚀 ~ loadDetail ~ result:", result)
     if (result) {
@@ -142,8 +151,12 @@ async function loadDetail(roomNo) {
       icon: 'none',
       duration: 3000
     });
+  } finally {
+    isLoadingOverlay.value = false
+    try { uni.hideLoading() } catch (e) { }
   }
 }
+// Loading overlay styles moved to style block
 
 async function handlePayment() {
 console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment)
@@ -513,7 +526,5 @@ function handleQueryHistory() {
           }
         }
       }
-    }
-  }
 }
 </style>

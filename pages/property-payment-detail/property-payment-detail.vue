@@ -1,5 +1,6 @@
 <template>
   <view class="property-payment-detail-page">
+    <LoadingOverlay v-model="isLoadingOverlay" />
     <view class="detail-card">
       <view class="card-header">
         <text class="company-name">{{ companyName }}</text>
@@ -88,6 +89,7 @@
 import { computed, ref } from 'vue'
 import { useUserStore } from '@/stores/user.js'
 import http from '@/api/index.js'
+import LoadingOverlay from '@/components/LoadingOverlay.vue'
 const userStore = useUserStore()
 const currentRoomNo = ref('')
 const canPay = computed(() => pmBillList.value && pmBillList.value.length > 0)
@@ -102,6 +104,7 @@ const phoneNumber = ref("-");
 const isPaying = ref(false);
 const pmBillList = ref([]);
 const houseNumber = ref('')
+const isLoadingOverlay = ref(false)
 
 function formatAmount(value) {
   const n = Number(value);
@@ -123,6 +126,8 @@ onMounted(() => {
 
 async function loadDetail(roomNo) {
   try {
+    // 显示全屏加载蒙层，防止在请求进行时页面交互
+    isLoadingOverlay.value = true
     const result = await propertyStore.queryFee(roomNo);
     console.log("🚀 ~ loadDetail ~ result:", result)
     if (result) {
@@ -140,6 +145,10 @@ async function loadDetail(roomNo) {
       icon: 'none',
       duration: 3000
     });
+  } finally {
+    // 关闭全屏加载蒙层
+    isLoadingOverlay.value = false
+    try { uni.hideLoading() } catch (e) { /* ignore */ }
   }
 }
 
@@ -200,7 +209,7 @@ function handleQueryHistory() {
 
 <style lang="scss" scoped>
 .property-payment-detail-page {
-  --card-hole-radius: 282rpx;
+  --card-hole-radius: 292rpx;
   	
   min-height: 100vh;
   background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);
@@ -230,7 +239,7 @@ function handleQueryHistory() {
     /* 新增：外层 wrapper 用于阴影效果 */
     .card-wrapper {
       position: absolute;
-      top: 106rpx;
+      top: 84rpx;
       left: 0;
       right: 0;
       filter: drop-shadow(0 2.2px 6px rgba(0, 0, 0, 0.4));
@@ -500,7 +509,5 @@ function handleQueryHistory() {
           }
         }
       }
-    }
-  }
 }
 </style>
