@@ -45,7 +45,7 @@ export const usePropertyStore = defineStore('property', () => {
       roomNo.value = no
       return res
     } catch (error) {
-      console.error('查询费用失败:', error)
+      // console.error('查询费用被调用失败:', error)
       throw error
     } finally {
       loading.value = false

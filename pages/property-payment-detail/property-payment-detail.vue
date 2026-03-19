@@ -170,12 +170,15 @@ async function loadDetail(roomNo) {
       phoneNumber.value = result.phoneNumber;
     }
   } catch (error) {
-    console.error("加载详情失败:", error);
-    uni.showToast({
-      title: error.message || "加载详情失败",
-      icon: "none",
-      duration: 3000,
-    });
+    console.error("加载详情调用失败:", error);
+
+    setTimeout(() => {
+      uni.showToast({
+        title: error.message || "加载详情失败",
+        icon: "none",
+        duration: 3000,
+      });
+    }, );
   } finally {
     // 关闭全屏加载蒙层
     isLoadingOverlay.value = false;
@@ -190,6 +193,7 @@ async function loadDetail(roomNo) {
 async function handlePayment() {
   console.log("🚀 ~ handlePayment ~ handlePayment:", handlePayment);
 
+  isLoadingOverlay.value = true;
   isPaying.value = true;
   try {
     const billIds = (pmBillList.value || []).map((b) => b.id).join(",");
@@ -219,10 +223,12 @@ async function handlePayment() {
     uni.requestPayment({
       ...paymentParams,
       success() {
-        // 支付成功后的回调可选
+        isLoadingOverlay.value = false;
+        isPaying.value = false;
       },
       fail() {
-        // 支付失败/取消
+        isLoadingOverlay.value = false;
+        isPaying.value = false;
       },
     });
   } catch (e) {
@@ -233,6 +239,7 @@ async function handlePayment() {
       duration: 3000,
     });
   } finally {
+    isLoadingOverlay.value = false;
     isPaying.value = false;
   }
 }
@@ -247,7 +254,7 @@ function handleQueryHistory() {
 
 <style lang="scss" scoped>
 .property-payment-detail-page {
-  --card-hole-radius: 292rpx;
+  --card-hole-radius: 293rpx;
 
   min-height: 100vh;
   background: linear-gradient(180deg, #FFFFFF 0%, #E6F4FF 40%, #F5F7FA 100%);

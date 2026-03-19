@@ -145,7 +145,7 @@ async function loadDetail(roomNo) {
       phoneNumber.value = result.phoneNumber;
     }
   } catch (error) {
-    console.error("加载详情失败:", error);
+    console.error("加载详情调用失败:", error);
     uni.showToast({
       title: error.message || '加载详情失败',
       icon: 'none',

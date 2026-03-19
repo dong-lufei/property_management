@@ -14,7 +14,6 @@ app.$mount()
 // #ifdef VUE3
 import { createSSRApp } from 'vue'
 import pinia from './stores/index.js'
-// 静默登录逻辑已迁移到 App.vue 的 onLaunch，不在此处执行
 
 export function createApp() {
   const app = createSSRApp(App)

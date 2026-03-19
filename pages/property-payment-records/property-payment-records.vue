@@ -1,5 +1,6 @@
 <template>
   <view class="property-payment-records-page">
+    <LoadingOverlay v-model="isLoadingOverlay" />
     <view class="header-section">
       <text class="title">缴费明细</text>
       <text class="room-info">{{ roomInfo }}</text>
@@ -51,6 +52,7 @@ const roomInfo = ref('XX小区1-1-1001')
 const houseNumber = ref('')
 const selectedPeriod = ref('最近一年')
 const isDropdownOpen = ref(false)
+const isLoadingOverlay = ref(false)
 const periodOptions = ref([
   { label: '最近一月', value: '1month' },
   { label: '最近三月', value: '3months' },
@@ -108,6 +110,7 @@ function selectPeriod(option) {
 }
 
 async function loadRecords(roomNo) {
+  isLoadingOverlay.value = true;
   try {
     console.log('加载缴费记录:', roomNo)
     const res = await http.get('/pm/bill/getPayOrderDetail', { houseNumber: roomNo })
@@ -133,6 +136,8 @@ async function loadRecords(roomNo) {
     }
   } catch (error) {
     console.error('加载缴费记录失败:', error)
+  } finally {
+    isLoadingOverlay.value = false;
   }
 }
 </script>
