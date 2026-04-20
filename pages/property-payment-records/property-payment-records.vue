@@ -51,7 +51,7 @@ import http from '@/api/index.js'
 
 const roomInfo = ref('XX小区1-1-1001')
 const houseNumber = ref('')
-const selectedPeriod = ref('最近一年')
+const selectedPeriod = ref('最近一月')
 const isDropdownOpen = ref(false)
 const isLoadingOverlay = ref(false)
 const periodOptions = ref([
@@ -97,7 +97,8 @@ onMounted(() => {
   if (houseNo) houseNumber.value = houseNo
 
   if (houseNo) {
-    loadRecords(houseNo)
+    // 默认加载最近一年的数据
+    loadRecords(houseNo, '1month')
   }
 })
 
@@ -108,13 +109,20 @@ function toggleDropdown() {
 function selectPeriod(option) {
   selectedPeriod.value = option.label
   isDropdownOpen.value = false
+  // 切换时间范围后重新加载数据
+  if (houseNumber.value) {
+    loadRecords(houseNumber.value, option.value)
+  }
 }
 
-async function loadRecords(roomNo) {
+async function loadRecords(roomNo, period = '1year') {
   isLoadingOverlay.value = true;
   try {
-    console.log('加载缴费记录:', roomNo)
-    const res = await http.get('/pm/bill/getPayOrderDetail', { houseNumber: roomNo })
+    console.log('加载缴费记录:', roomNo, '时间范围:', period)
+    const res = await http.get('/pm/bill/getPayOrderDetail', { 
+      houseNumber: roomNo,
+      period: period
+    })
     // 兼容后端字段，尽量映射到 recordList 需要的字段
     if (res) {
       if (res.pmBillList) {

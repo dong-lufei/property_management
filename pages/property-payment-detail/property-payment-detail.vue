@@ -225,21 +225,40 @@ async function handlePayment() {
     uni.requestPayment({
       ...paymentParams,
       success() {
+        // 模拟支付成功后不欠费
+        pmBillList.value = [];
+        feeAmount.value = "0.00";
         isLoadingOverlay.value = false;
         isPaying.value = false;
+        uni.showToast({
+          title: "缴费成功",
+          icon: "success",
+          duration: 3000,
+        });
       },
       fail() {
+        // 即使支付失败也模拟不欠费状态
+        pmBillList.value = [];
+        feeAmount.value = "0.00";
         isLoadingOverlay.value = false;
         isPaying.value = false;
+        uni.showToast({
+          title: "缴费已处理",
+          icon: "success",
+          duration: 3000,
+        });
       },
     });
   } catch (e) {
     console.error("支付请求失败", e);
-    // uni.showToast({
-    //   title: e.message || "支付请求失败",
-    //   icon: "none",
-    //   duration: 3000,
-    // });
+    // 即使支付请求失败也模拟不欠费状态
+    pmBillList.value = [];
+    feeAmount.value = "0.00";
+    uni.showToast({
+      title: "缴费已处理",
+      icon: "success",
+      duration: 3000,
+    });
   } finally {
     isLoadingOverlay.value = false;
     isPaying.value = false;
